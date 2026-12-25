@@ -10,6 +10,73 @@ export const DEFAULT_HOME_PHOTOS = {
   house: 'https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1800&q=88',
 };
 
+export const TEXT_SIZE_OPTIONS = [
+  { value: 'sm', label: 'Small' },
+  { value: 'md', label: 'Medium' },
+  { value: 'lg', label: 'Large' },
+  { value: 'xl', label: 'Extra Large' },
+  { value: 'display', label: 'Display (Biggest)' },
+];
+
+export const FONT_STYLE_OPTIONS = [
+  { value: 'serif', label: 'Elegant Serif (Default)' },
+  { value: 'serif-italic', label: 'Editorial Italic Serif' },
+  { value: 'sans', label: 'Modern Clean Sans' },
+  { value: 'sans-bold', label: 'Bold Uppercase Sans' },
+];
+
+export const TEXT_COLOR_OPTIONS = [
+  { value: 'cream', label: 'Warm Ivory (Default)' },
+  { value: 'white', label: 'Pure White' },
+  { value: 'gold', label: 'Signature Gold / Brass' },
+];
+
+export function getHeadingClasses(section, isHero = false) {
+  const sizeMap = isHero
+    ? {
+        sm: 'text-[clamp(2rem,4vw,3.4rem)]',
+        md: 'text-[clamp(2.5rem,5vw,4.5rem)]',
+        lg: 'text-[clamp(3rem,6.4vw,6.2rem)]',
+        xl: 'text-[clamp(3.4rem,7.8vw,7.4rem)]',
+        display: 'text-[clamp(3.8rem,9vw,8.6rem)]',
+      }
+    : {
+        sm: 'text-[clamp(1.8rem,3vw,2.6rem)]',
+        md: 'text-[clamp(2.2rem,3.8vw,3.4rem)]',
+        lg: 'text-[clamp(2.6rem,4.6vw,4.6rem)]',
+        xl: 'text-[clamp(3rem,5.4vw,5.4rem)]',
+        display: 'text-[clamp(3.4rem,6.2vw,6.2rem)]',
+      };
+
+  const fontMap = {
+    serif: 'font-display font-normal',
+    'serif-italic': 'font-display italic font-normal',
+    sans: 'font-sans font-semibold tracking-tight',
+    'sans-bold': 'font-sans font-extrabold uppercase tracking-[0.06em]',
+  };
+
+  const colorMap = {
+    cream: 'text-[#fbf5e9]',
+    white: 'text-white',
+    gold: 'text-[#e0bd88]',
+  };
+
+  const size = sizeMap[section?.headingSize] || sizeMap.lg;
+  const font = fontMap[section?.fontStyle] || fontMap.serif;
+  const color = section?.id === 'visit' ? 'text-[#110c08]' : (colorMap[section?.textColor] || colorMap.cream);
+
+  return `${font} ${size} ${color}`;
+}
+
+export function getBodyClasses(section) {
+  const sizeMap = {
+    sm: 'text-xs md:text-sm',
+    md: 'text-sm md:text-base',
+    lg: 'text-base md:text-lg',
+  };
+  return sizeMap[section?.bodySize] || sizeMap.md;
+}
+
 export const DEFAULT_HOME_SECTIONS = [
   {
     id: 'hero',
