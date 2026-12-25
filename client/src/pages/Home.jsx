@@ -28,6 +28,7 @@ function MediaFrame({ src, alt, className = '' }) {
 function Hero({ config }) {
   const { getContent } = useSiteData();
   const [videoFailed, setVideoFailed] = useState(false);
+  const [ytReady, setYtReady] = useState(false);
   const legacyHero = getContent('hero', { title: heroCopy.headline, body: heroCopy.body });
 
   const title = config?.heading || legacyHero.title;
@@ -40,14 +41,34 @@ function Hero({ config }) {
   const overlayOpacity = Math.min(90, Math.max(0, Number(config?.overlayOpacity ?? 35))) / 100;
   const isLeft = config?.alignment !== 'center';
 
+  useEffect(() => {
+    setYtReady(false);
+    if (!ytEmbed) return undefined;
+    // Wait briefly so YouTube's title bar and spinner disappear before revealing the video.
+    const t = setTimeout(() => setYtReady(true), 2200);
+    return () => clearTimeout(t);
+  }, [ytEmbed]);
+
   return (
     <section className="buna-hero relative min-h-[94svh] md:min-h-[100svh] overflow-hidden bg-[#0c0907] text-[#fbf5e9]">
+      {/* Poster image stays visible while any video initializes so there is no flash or title bar */}
+      <img
+        src={imageUrl}
+        alt="Dark roasted Ethiopian coffee crafted in a moody roastery setting"
+        className={`absolute inset-0 h-full w-full object-cover ${ytEmbed || activeVideo ? '' : 'buna-hero-image'}`}
+        fetchPriority="high"
+      />
+
       {ytEmbed ? (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0c0907]">
+        <div
+          className={`pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-700 ${
+            ytReady ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
           <iframe
             src={ytEmbed}
             title="Buna Coffee homepage background video"
-            className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0"
+            className="absolute left-1/2 top-1/2 h-[68vw] min-h-[120%] w-[210vh] min-w-[120%] -translate-x-1/2 -translate-y-1/2 border-0"
             allow="autoplay; encrypted-media; picture-in-picture"
           />
         </div>
@@ -62,14 +83,7 @@ function Hero({ config }) {
         >
           <source src={activeVideo} />
         </video>
-      ) : (
-        <img
-          src={imageUrl}
-          alt="Dark roasted Ethiopian coffee crafted in a moody roastery setting"
-          className="absolute inset-0 h-full w-full object-cover buna-hero-image"
-          fetchPriority="high"
-        />
-      )}
+      ) : null}
 
       {/* Clean, directional scrim so left text is crisp while the right side of the video stays open */}
       <div className="pointer-events-none absolute inset-0 bg-[#0c0907]" style={{ opacity: overlayOpacity * 0.4 }} />
