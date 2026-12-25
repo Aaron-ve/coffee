@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  EDITOR
+}
+
+model AdminUser {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  name         String
+  role         AdminRole  @default(EDITOR)
+  isActive     Boolean    @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  activities   ActivityLog[]
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  description String?
+  imageUrl    String?
+  imagePublicId String?
+  displayOrder Int      @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+
+  @@index([isActive, displayOrder])
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  name          String
+  description   String?
+  priceEtb      Int?     // whole ETB, null = not yet confirmed; never store floats for money
+  imageUrl      String?
+  imagePublicId String?
+  dietaryInfo   String?  // e.g. "vegan, gluten-free"; kept free text for now
+  isAvailable   Boolean  @default(true)
+  isFeatured    Boolean  @default(false)
+  isSample      Boolean  @default(false) // true = placeholder content to replace
+  displayOrder  Int      @default(0)
+  categoryId    String
+  category      Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([categoryId, displayOrder])
+  @@index([isAvailable, isFeatured])
+  @@index([name])
+}
+
+model GalleryImage {
+  id            String   @id @default(cuid())
+  title         String?
+  altText       String   // required for accessibility
+  imageUrl      String
+  imagePublicId String?
+  collection    String?  // e.g. "ceremony", "cafe-interior", "food"
+  displayOrder  Int      @default(0)
+  isPublished   Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([isPublished, displayOrder])
+}
+
+// Editable homepage/story/brand text, keyed by section (e.g. "hero", "story.vision").
+model WebsiteContent {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  title     String?
+  body      String?
+  imageUrl  String?
+  imagePublicId String?
+  videoUrl  String?
+  updatedAt DateTime @updatedAt
+  updatedById String?
+}
+
+model OpeningHour {
+  id        String   @id @default(cuid())
+  dayOfWeek Int      // 0 = Sunday ... 6 = Saturday
+  opensAt   String?  // "HH:mm", null = closed
+  closesAt  String?  // "HH:mm", null = closed
+  isClosed  Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+
+  @@unique([dayOfWeek])
+}
+
+// Central key/value settings: contact info, social links, maps URL, etc.
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model ActivityLog {
+  id         String    @id @default(cuid())
+  action     String    // e.g. "product.update"
+  entityType String
+  entityId   String?
+  summary    String?
+  adminId    String?
+  admin      AdminUser? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  createdAt  DateTime  @default(now())
+
+  @@index([createdAt])
+  @@index([adminId])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([isRead, createdAt])
+}
