@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { apiGet, apiPut } from '../../services/api.js';
+import ImageField from '../components/ImageField.jsx';
+import VideoField from '../components/VideoField.jsx';
 import { PageHeader, Card, Button, Field, Input, Textarea, Toggle, Alert, Spinner } from '../components/ui.jsx';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta.js';
 
@@ -59,15 +61,36 @@ function CopyEditor({ section, initial }) {
         <Field label={section.bodyLabel} htmlFor={`${section.key}-body`}>
           <Textarea id={`${section.key}-body`} rows={4} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} maxLength={5000} />
         </Field>
-        {section.key === 'hero' && <>
-          <Field label="Hero poster / background image URL" hint="Optional. Used as the video poster and image fallback." htmlFor="hero-image-url">
-            <Input id="hero-image-url" type="url" placeholder="https://…" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} maxLength={500} />
-          </Field>
-          <Field label="Homepage background video URL" hint="Paste a direct MP4/WebM URL from your media host (for example Cloudinary). Leave blank to use the background image." htmlFor="hero-video-url">
-            <Input id="hero-video-url" type="url" placeholder="https://…/buna-coffee-hero.mp4" value={form.videoUrl} onChange={(e) => setForm({ ...form, videoUrl: e.target.value })} maxLength={1000} />
-          </Field>
-          {form.videoUrl && <video src={form.videoUrl} poster={form.imageUrl || undefined} controls muted playsInline className="w-full max-h-64 bg-black object-contain" />}
-        </>}
+        {section.key === 'hero' && (
+          <div className="flex flex-col gap-5 border-t border-cream pt-5">
+            <div className="flex flex-col gap-4 rounded-sm border border-charcoal/10 bg-cream/25 p-4">
+              <p className="text-xs font-semibold uppercase tracking-eyebrow text-espresso">Hero background image / poster</p>
+              <ImageField
+                label="Upload image file"
+                value={form.imageUrl || null}
+                folder="content"
+                onChange={({ imageUrl }) => setForm((f) => ({ ...f, imageUrl: imageUrl ?? '' }))}
+              />
+              <Field label="Or paste image URL (link)" hint="Optional. Used as the hero background image and video poster fallback." htmlFor="hero-image-url">
+                <Input id="hero-image-url" type="url" placeholder="https://…" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} maxLength={500} />
+              </Field>
+            </div>
+
+            <div className="flex flex-col gap-4 rounded-sm border border-charcoal/10 bg-cream/25 p-4">
+              <p className="text-xs font-semibold uppercase tracking-eyebrow text-espresso">Hero background video (optional)</p>
+              <VideoField
+                label="Upload video file"
+                value={form.videoUrl || null}
+                poster={form.imageUrl || undefined}
+                folder="content"
+                onChange={({ videoUrl }) => setForm((f) => ({ ...f, videoUrl: videoUrl ?? '' }))}
+              />
+              <Field label="Or paste direct video URL (link)" hint="Direct MP4/WebM link (e.g. from Cloudinary or a CDN). Overrides the static image when set." htmlFor="hero-video-url">
+                <Input id="hero-video-url" type="url" placeholder="https://…/buna-coffee-hero.mp4" value={form.videoUrl} onChange={(e) => setForm({ ...form, videoUrl: e.target.value })} maxLength={1000} />
+              </Field>
+            </div>
+          </div>
+        )}
         {status.text && <Alert tone={status.tone === 'success' ? 'success' : 'error'}>{status.text}</Alert>}
         <div className="flex justify-end">
           <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save section'}</Button>

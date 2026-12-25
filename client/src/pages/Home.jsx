@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, ArrowRight, Play } from 'lucide-react';
+import { ArrowUpRight, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { heroCopy, heritage, philosophy, experienceSteps } from '../data/siteContent.js';
 import { useSiteData } from '../context/SiteDataContext.jsx';
@@ -10,7 +11,8 @@ import Reveal from '../components/Reveal.jsx';
 import { useDocumentMeta } from '../hooks/useDocumentMeta.js';
 
 const photos = {
-  hero: 'https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=2400&q=90',
+  // Bold, dark moody roasting aesthetic default (can be overridden by admin via upload or URL link).
+  hero: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=2400&q=90',
   origin: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=1200&q=88',
   cup: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1100&q=88',
   beans: 'https://images.unsplash.com/photo-1559525839-b184a4d698c7?auto=format&fit=crop&w=1100&q=88',
@@ -24,42 +26,93 @@ function Image({ src, alt, className = '' }) {
 
 function Hero() {
   const { getContent } = useSiteData();
+  const [videoFailed, setVideoFailed] = useState(false);
   const hero = getContent('hero', { title: heroCopy.headline, body: heroCopy.body });
+  const activeVideo = hero.videoUrl && !videoFailed ? hero.videoUrl : null;
+  const posterImage = hero.imageUrl || photos.hero;
+
   return (
-    <section className="buna-hero relative min-h-[92svh] md:min-h-[100svh] overflow-hidden bg-espresso text-cream">
-      {hero.videoUrl ? (
+    <section className="buna-hero relative min-h-[94svh] md:min-h-[100svh] overflow-hidden bg-[#0e0a07] text-cream">
+      {activeVideo ? (
         <video
-          className="absolute inset-0 h-full w-full object-cover buna-hero-image"
+          key={activeVideo}
+          className="absolute inset-0 h-full w-full object-cover buna-hero-image brightness-[0.72] contrast-[1.08]"
           autoPlay muted loop playsInline preload="metadata"
-          poster={hero.imageUrl || photos.hero}
+          poster={posterImage}
+          onError={() => setVideoFailed(true)}
           aria-label="Buna Coffee homepage background video"
         >
-          <source src={hero.videoUrl} />
+          <source src={activeVideo} />
         </video>
       ) : (
-        <img src={hero.imageUrl || photos.hero} alt="Freshly brewed Ethiopian coffee in a warm café setting" className="absolute inset-0 h-full w-full object-cover buna-hero-image" fetchPriority="high" />
+        <img
+          src={posterImage}
+          alt="Dark roasted Ethiopian coffee crafted in a moody roastery setting"
+          className="absolute inset-0 h-full w-full object-cover buna-hero-image brightness-[0.68] contrast-[1.12] saturate-[0.92]"
+          fetchPriority="high"
+        />
       )}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#120d09]/90 via-[#120d09]/55 to-[#120d09]/10" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#120d09]/75 via-transparent to-[#120d09]/20" />
-      <div className="relative z-10 mx-auto flex min-h-[92svh] md:min-h-[100svh] max-w-[1600px] items-end px-6 pb-16 pt-36 md:px-14 md:pb-24 lg:px-24">
-        <div className="max-w-4xl">
-          <motion.p initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8 }} className="mb-7 flex items-center gap-4 text-[10px] uppercase tracking-[.38em] text-[#d9b77e] md:text-xs">
-            <span className="h-px w-12 bg-[#c49a5a]" /> {heroCopy.eyebrow}
-          </motion.p>
-          <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: .12, ease: [.2,.8,.2,1] }} className="max-w-4xl whitespace-pre-line font-display text-[clamp(3.6rem,8.8vw,8.4rem)] leading-[.92] tracking-[-.055em] text-[#fbf5e9]">
-            {hero.title}
-          </motion.h1>
-          <motion.div initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .9, delay: .35 }} className="mt-8 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-            <p className="max-w-md text-sm leading-7 text-[#f4eadd]/80 md:text-base">{hero.body}</p>
-            <div className="flex flex-wrap gap-3">
-              <Link to="/menu" className="group inline-flex items-center gap-5 bg-[#c39a5d] px-6 py-4 text-[10px] font-semibold uppercase tracking-[.2em] text-[#1b120c] transition-colors hover:bg-[#f1e5d1]">Explore the menu <ArrowUpRight size={16} className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" /></Link>
-              <Link to="/story" className="inline-flex items-center gap-3 border border-white/35 px-6 py-4 text-[10px] uppercase tracking-[.2em] text-white transition-colors hover:border-[#c39a5d] hover:text-[#d9b77e]">Our story</Link>
-            </div>
-          </motion.div>
-        </div>
+
+      {/* Dramatic moody industrial overlays inspired by artisan coffee roasteries */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(14,10,7,0.28)_0%,rgba(14,10,7,0.82)_100%)]" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0e0a07] via-transparent to-[#0e0a07]/65" />
+
+      <div className="relative z-10 mx-auto flex min-h-[94svh] md:min-h-[100svh] max-w-[1440px] flex-col items-center justify-center px-6 pb-20 pt-36 text-center md:px-14">
+        <motion.p
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: .75 }}
+          className="mb-8 inline-flex items-center gap-4 border border-[#c49a5a]/45 bg-[#0e0a07]/55 px-5 py-2 text-[10px] uppercase tracking-[.38em] text-[#e0bd88] backdrop-blur-sm md:text-xs"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[#c49a5a]" />
+          {heroCopy.eyebrow}
+        </motion.p>
+
+        <motion.h1
+          initial={{ opacity: 0, y: 28 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: .1, ease: [.2,.8,.2,1] }}
+          className="max-w-5xl whitespace-pre-line font-display text-[clamp(3.4rem,8.4vw,8.2rem)] leading-[.92] tracking-[-.05em] text-[#fbf5e9] drop-shadow-[0_6px_32px_rgba(0,0,0,0.55)]"
+        >
+          {hero.title}
+        </motion.h1>
+
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: .9, delay: .28 }}
+          className="mt-8 max-w-xl text-sm leading-7 text-[#f4eadd]/85 md:text-base"
+        >
+          {hero.body}
+        </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: .9, delay: .4 }}
+          className="mt-10 flex flex-wrap items-center justify-center gap-4"
+        >
+          <Link
+            to="/menu"
+            className="group inline-flex items-center gap-4 bg-[#c39a5d] px-8 py-4 text-[11px] font-semibold uppercase tracking-[.22em] text-[#140e09] transition-colors hover:bg-[#f1e5d1]"
+          >
+            Explore the menu
+            <ArrowUpRight size={16} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </Link>
+          <Link
+            to="/story"
+            className="inline-flex items-center gap-3 border border-[#e0bd88]/45 bg-[#0e0a07]/45 px-8 py-4 text-[11px] uppercase tracking-[.22em] text-[#fbf5e9] backdrop-blur-sm transition-colors hover:border-[#c49a5a] hover:bg-[#c49a5a]/15"
+          >
+            Our story
+          </Link>
+        </motion.div>
       </div>
-      <div className="absolute bottom-8 right-8 z-10 hidden items-center gap-4 text-[9px] uppercase tracking-[.28em] text-white/65 md:flex"><span className="h-px w-14 bg-white/50" /> Scroll to discover</div>
-      <div className="absolute right-8 top-1/2 z-10 hidden -translate-y-1/2 [writing-mode:vertical-rl] text-[9px] uppercase tracking-[.35em] text-white/60 lg:block">A taste of Ethiopia · Since the beginning</div>
+
+      {/* Bottom brass rule & anchor */}
+      <div className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-between border-t border-white/10 bg-[#0e0a07]/50 px-6 py-4 text-[9px] uppercase tracking-[.3em] text-white/65 backdrop-blur-sm md:px-14">
+        <span>Roasted with heritage · Ethiopian Craft</span>
+        <span className="hidden items-center gap-3 md:inline-flex"><span className="h-px w-10 bg-[#c49a5a]" /> Scroll to discover</span>
+      </div>
     </section>
   );
 }

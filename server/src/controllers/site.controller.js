@@ -16,7 +16,7 @@ export async function upsertContent(req, res) {
   const data = { title: title ?? null, body: body ?? null, imageUrl: imageUrl ?? null, videoUrl: videoUrl ?? null, updatedById: req.admin.id };
   const row = await db.websiteContent.upsert({ where: { key }, update: data, create: { key, ...data } });
   await logActivity({ adminId: req.admin.id, action: 'content.update', entityType: 'WebsiteContent', entityId: row.id, summary: key });
-  res.json({ item: { key, title: row.title, body: row.body, imageUrl: row.imageUrl } });
+  res.json({ item: { key, title: row.title, body: row.body, imageUrl: row.imageUrl, videoUrl: row.videoUrl } });
 }
 
 // ---------- Settings (contact details, social links) ----------

@@ -15,8 +15,8 @@ export function createApp() {
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cors({ origin: env.clientUrls, credentials: true }));
   app.use(cookieParser());
-  // Sized for base64 image uploads (the server enforces the 5 MB file limit itself).
-  app.use(express.json({ limit: '8mb' }));
+  // Sized for base64 image (5 MB) and hero video (20 MB) uploads.
+  app.use(express.json({ limit: '35mb' }));
 
   app.use('/api', rateLimit({
     windowMs: 15 * 60 * 1000,

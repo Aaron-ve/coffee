@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { db } from '../lib/prisma.js';
 import { HttpError } from '../lib/HttpError.js';
-import { uploadImage } from '../lib/cloudinary.js';
+import { uploadMedia as uploadToCloudinary } from '../lib/cloudinary.js';
 import { logActivity } from '../services/activity.js';
 
 export async function dashboard(_req, res) {
@@ -32,9 +32,9 @@ export async function dashboard(_req, res) {
 
 export async function uploadMedia(req, res) {
   const { dataUrl, folder } = req.body;
-  const { url, publicId } = await uploadImage(dataUrl, folder);
-  await logActivity({ adminId: req.admin.id, action: 'media.upload', entityType: 'Media', entityId: publicId, summary: folder });
-  res.status(201).json({ url, publicId });
+  const { url, publicId, resourceType } = await uploadToCloudinary(dataUrl, folder);
+  await logActivity({ adminId: req.admin.id, action: 'media.upload', entityType: 'Media', entityId: publicId, summary: `${folder} (${resourceType})` });
+  res.status(201).json({ url, publicId, resourceType });
 }
 
 // ---------- Users (super admin only; no public registration) ----------

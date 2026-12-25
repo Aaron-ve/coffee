@@ -90,8 +90,9 @@ export const contactSchema = z.object({
 });
 
 export const uploadSchema = z.object({
-  dataUrl: z.string().regex(/^data:image\/(jpeg|png|webp|gif);base64,/, 'Upload a JPG, PNG, WebP or GIF image.')
-    .refine((s) => s.length <= 7_000_000, 'Image must be 5 MB or smaller.'),
+  dataUrl: z.string()
+    .regex(/^data:(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime));base64,/, 'Upload a JPG, PNG, WebP, GIF image or an MP4/WebM video.')
+    .refine((s) => (s.startsWith('data:video/') ? s.length <= 29_000_000 : s.length <= 7_000_000), 'Images must be 5 MB or smaller; videos must be 20 MB or smaller.'),
   folder: z.enum(['products', 'categories', 'gallery', 'content']),
 });
 

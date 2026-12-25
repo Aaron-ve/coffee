@@ -11,17 +11,20 @@ if (cloudinaryConfigured) {
   });
 }
 
-export async function uploadImage(dataUrl, folder) {
+export async function uploadMedia(dataUrl, folder) {
   if (!cloudinaryConfigured) {
-    throw new HttpError(503, 'Image hosting is not configured on the server.');
+    throw new HttpError(503, 'Media hosting (Cloudinary) is not configured on the server. Paste a direct URL instead, or add Cloudinary keys in Render.');
   }
+  const isVideo = dataUrl.startsWith('data:video/');
   const result = await cloudinary.uploader.upload(dataUrl, {
     folder: `buna-coffee/${folder}`,
-    resource_type: 'image',
-    allowed_formats: ['jpg', 'png', 'webp', 'gif'],
+    resource_type: isVideo ? 'video' : 'image',
+    allowed_formats: isVideo ? ['mp4', 'webm', 'mov'] : ['jpg', 'png', 'webp', 'gif'],
   });
-  return { url: result.secure_url, publicId: result.public_id };
+  return { url: result.secure_url, publicId: result.public_id, resourceType: isVideo ? 'video' : 'image' };
 }
+
+export const uploadImage = (dataUrl, folder) => uploadMedia(dataUrl, folder);
 
 // Best-effort cleanup. A failed delete must not block the database change.
 export async function destroyImage(publicId) {
