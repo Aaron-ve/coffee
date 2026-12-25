@@ -57,7 +57,7 @@ export const galleryUpdateSchema = gallerySchema.partial();
 export const contentSchema = z.object({
   key: z.string().trim().regex(/^[a-z][a-z.]{1,58}[a-z]$/, 'Invalid content key.'),
   title: optionalText(200),
-  body: optionalText(5000),
+  body: optionalText(20000),
   imageUrl: imageUrl.nullish(),
   videoUrl: z.string().url().max(1000).nullish(),
 });

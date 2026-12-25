@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './auth/AuthContext.jsx';
 import AdminLayout from './AdminLayout.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
+import WebsiteBuilderPage from './pages/WebsiteBuilderPage.jsx';
 import ProductsPage from './pages/ProductsPage.jsx';
 import CategoriesPage from './pages/CategoriesPage.jsx';
 import GalleryPage from './pages/GalleryPage.jsx';
@@ -38,6 +39,7 @@ function AdminRoutes() {
       <Route path="login" element={<LoginPage />} />
       <Route element={<RequireAuth><AdminLayout /></RequireAuth>}>
         <Route index element={<DashboardPage />} />
+        <Route path="builder" element={<WebsiteBuilderPage />} />
         <Route path="menu" element={<ProductsPage />} />
         <Route path="products" element={<ProductsPage />} />
         <Route path="qr" element={<QrMenuPage />} />
