@@ -37,8 +37,8 @@ async function seedAdmin() {
   if (!email || !password) {
     throw new Error('SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD must be set in .env');
   }
-  if (password.length < 12) {
-    throw new Error('SEED_ADMIN_PASSWORD must be at least 12 characters');
+  if (password.length < 8) {
+    throw new Error('SEED_ADMIN_PASSWORD must be at least 8 characters');
   }
   const passwordHash = await bcrypt.hash(password, 12);
   await prisma.adminUser.upsert({

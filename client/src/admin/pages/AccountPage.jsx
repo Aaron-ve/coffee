@@ -51,14 +51,14 @@ export default function AccountPage() {
             <Field label="Current password" error={fieldError(errors, 'currentPassword')} htmlFor="a-current">
               <Input id="a-current" type="password" autoComplete="current-password" value={form.currentPassword} onChange={(e) => setForm({ ...form, currentPassword: e.target.value })} />
             </Field>
-            <Field label="New password" hint="At least 12 characters." error={fieldError(errors, 'newPassword')} htmlFor="a-new">
+            <Field label="New password" hint="At least 8 characters." error={fieldError(errors, 'newPassword')} htmlFor="a-new">
               <Input id="a-new" type="password" autoComplete="new-password" value={form.newPassword} onChange={(e) => setForm({ ...form, newPassword: e.target.value })} />
             </Field>
             <Field label="Confirm new password" error={fieldError(errors, 'confirm')} htmlFor="a-confirm">
               <Input id="a-confirm" type="password" autoComplete="new-password" value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })} />
             </Field>
             <div className="flex justify-end">
-              <Button type="submit" disabled={busy || !form.currentPassword || form.newPassword.length < 12}>{busy ? 'Updating…' : 'Update password'}</Button>
+              <Button type="submit" disabled={busy || !form.currentPassword || form.newPassword.length < 8}>{busy ? 'Updating…' : 'Update password'}</Button>
             </div>
           </form>
         </Card>

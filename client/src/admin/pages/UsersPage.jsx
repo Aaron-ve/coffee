@@ -91,7 +91,7 @@ export default function UsersPage() {
           <Field label="Email" error={fieldError(errors, 'email')} htmlFor="u-email">
             <Input id="u-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           </Field>
-          <Field label="Temporary password" hint="At least 12 characters." error={fieldError(errors, 'password')} htmlFor="u-pass">
+          <Field label="Temporary password" hint="At least 8 characters." error={fieldError(errors, 'password')} htmlFor="u-pass">
             <Input id="u-pass" type="password" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
           </Field>
           <Field label="Role" htmlFor="u-role">
@@ -101,7 +101,7 @@ export default function UsersPage() {
             </Select>
           </Field>
           <div className="md:col-span-2 flex justify-end">
-            <Button type="submit" disabled={!form.name || !form.email || form.password.length < 12}>Create user</Button>
+            <Button type="submit" disabled={!form.name || !form.email || form.password.length < 8}>Create user</Button>
           </div>
         </form>
       </Card>

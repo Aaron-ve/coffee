@@ -12,7 +12,7 @@ export const loginSchema = z.object({
 
 export const passwordChangeSchema = z.object({
   currentPassword: z.string().min(1).max(200),
-  newPassword: z.string().min(12, 'Use at least 12 characters.').max(200),
+  newPassword: z.string().min(8, 'Use at least 8 characters.').max(200),
 });
 
 export const categorySchema = z.object({
@@ -98,7 +98,7 @@ export const uploadSchema = z.object({
 export const userCreateSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(200),
   name: z.string().trim().min(1).max(120),
-  password: z.string().min(12, 'Use at least 12 characters.').max(200),
+  password: z.string().min(8, 'Use at least 8 characters.').max(200),
   role: z.enum(['SUPER_ADMIN', 'EDITOR']).default('EDITOR'),
 });
 
@@ -106,7 +106,7 @@ export const userUpdateSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
   role: z.enum(['SUPER_ADMIN', 'EDITOR']).optional(),
   isActive: z.boolean().optional(),
-  password: z.string().min(12, 'Use at least 12 characters.').max(200).optional(),
+  password: z.string().min(8, 'Use at least 8 characters.').max(200).optional(),
 });
 
 export const messageUpdateSchema = z.object({ isRead: z.boolean() });

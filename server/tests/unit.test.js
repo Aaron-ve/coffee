@@ -48,7 +48,7 @@ test('upload schema accepts only image data URLs', () => {
   assert.throws(() => uploadSchema.parse({ dataUrl: 'data:image/png;base64,iVBORw0KGgo=', folder: 'other' }));
 });
 
-test('password change requires a 12+ character new password', () => {
+test('password change requires an 8+ character new password', () => {
   assert.throws(() => passwordChangeSchema.parse({ currentPassword: 'old', newPassword: 'short' }));
   assert.ok(passwordChangeSchema.parse({ currentPassword: 'old', newPassword: 'long-enough-password' }));
 });
