@@ -20,7 +20,7 @@ export const DEFAULT_HOME_SECTIONS = [
     description: heroCopy.body,
     imageUrl: '',
     videoUrl: '',
-    overlayOpacity: 70,
+    overlayOpacity: 35,
     alignment: 'center',
     ctaLabel: 'Explore the menu',
     ctaHref: '/menu',

@@ -19,7 +19,7 @@ function BuilderPreview({ sections, viewport }) {
     <div className={`border border-charcoal/15 bg-[#0c0907] text-[#fbf5e9] overflow-hidden transition-all ${PREVIEW_WIDTHS[viewport]}`}>
       {sections.filter((s) => s.visible).map((s) => {
         if (s.id === 'hero') {
-          const opacity = Math.min(95, Math.max(20, Number(s.overlayOpacity ?? 70))) / 100;
+          const opacity = Math.min(90, Math.max(0, Number(s.overlayOpacity ?? 35))) / 100;
           const alignClass = s.alignment === 'left' ? 'items-start text-left' : 'items-center text-center';
           return (
             <div key={s.id} className="relative min-h-[300px] overflow-hidden px-6 py-16 flex flex-col justify-center">
@@ -273,13 +273,13 @@ export default function WebsiteBuilderPage() {
             </div>
 
             {active.id === 'hero' && (
-              <Field label={`Dark overlay opacity: ${active.overlayOpacity ?? 70}%`} htmlFor="wb-overlay">
+              <Field label={`Dark overlay opacity: ${active.overlayOpacity ?? 35}%`} htmlFor="wb-overlay">
                 <input
                   id="wb-overlay"
                   type="range"
-                  min="20"
-                  max="90"
-                  value={active.overlayOpacity ?? 70}
+                  min="0"
+                  max="85"
+                  value={active.overlayOpacity ?? 35}
                   onChange={(e) => updateSection(active.id, { overlayOpacity: Number(e.target.value) })}
                   className="w-full accent-gold"
                 />

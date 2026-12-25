@@ -37,24 +37,24 @@ function Hero({ config }) {
   const imageUrl = config?.imageUrl || legacyHero.imageUrl || photos.hero;
   const ytEmbed = getYouTubeEmbedUrl(videoUrl);
   const activeVideo = videoUrl && !ytEmbed && !videoFailed ? videoUrl : null;
-  const overlayOpacity = Math.min(95, Math.max(20, Number(config?.overlayOpacity ?? 70))) / 100;
+  const overlayOpacity = Math.min(90, Math.max(0, Number(config?.overlayOpacity ?? 35))) / 100;
   const isLeft = config?.alignment === 'left';
 
   return (
     <section className="buna-hero relative min-h-[94svh] md:min-h-[100svh] overflow-hidden bg-[#0c0907] text-[#fbf5e9]">
       {ytEmbed ? (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0c0907]">
           <iframe
             src={ytEmbed}
             title="Buna Coffee homepage background video"
-            className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0 brightness-[0.72] contrast-[1.08]"
+            className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0"
             allow="autoplay; encrypted-media; picture-in-picture"
           />
         </div>
       ) : activeVideo ? (
         <video
           key={activeVideo}
-          className="absolute inset-0 h-full w-full object-cover buna-hero-image brightness-[0.72] contrast-[1.08]"
+          className="absolute inset-0 h-full w-full object-cover"
           autoPlay muted loop playsInline preload="metadata"
           poster={imageUrl}
           onError={() => setVideoFailed(true)}
@@ -66,14 +66,14 @@ function Hero({ config }) {
         <img
           src={imageUrl}
           alt="Dark roasted Ethiopian coffee crafted in a moody roastery setting"
-          className="absolute inset-0 h-full w-full object-cover buna-hero-image brightness-[0.68] contrast-[1.12] saturate-[0.92]"
+          className="absolute inset-0 h-full w-full object-cover buna-hero-image"
           fetchPriority="high"
         />
       )}
 
-      {/* Configurable moody overlay + bottom blend */}
-      <div className="absolute inset-0 bg-[#0c0907]" style={{ opacity: overlayOpacity * 0.72 }} />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0c0907] via-transparent to-[#0c0907]/70" />
+      {/* Clean, light scrim so the video stays crisp and visible while keeping text readable */}
+      <div className="pointer-events-none absolute inset-0 bg-[#0c0907]" style={{ opacity: overlayOpacity * 0.55 }} />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0c0907]/55 via-transparent to-[#0c0907]/75" />
 
       <div className={`relative z-10 mx-auto flex min-h-[94svh] md:min-h-[100svh] max-w-[1440px] flex-col justify-center px-6 pb-24 pt-36 md:px-14 ${isLeft ? 'items-start text-left' : 'items-center text-center'}`}>
         <motion.p
@@ -90,7 +90,7 @@ function Hero({ config }) {
           initial={{ opacity: 0, y: 26 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.95, delay: 0.1, ease: [0.2, 0.8, 0.2, 1] }}
-          className="max-w-5xl whitespace-pre-line font-display text-[clamp(3.4rem,8.8vw,8.5rem)] leading-[.9] tracking-[-.05em] text-[#fbf5e9] drop-shadow-[0_10px_40px_rgba(0,0,0,0.65)]"
+          className="max-w-5xl whitespace-pre-line font-display text-[clamp(3.4rem,8.8vw,8.5rem)] leading-[.9] tracking-[-.05em] text-[#fbf5e9] [text-shadow:0_4px_28px_rgba(0,0,0,0.8)]"
         >
           {title}
         </motion.h1>
@@ -99,7 +99,7 @@ function Hero({ config }) {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, delay: 0.26 }}
-          className="mt-8 max-w-xl text-sm leading-7 text-[#f4eadd]/80 md:text-base"
+          className="mt-8 max-w-xl text-sm leading-7 text-[#fbf5e9]/95 [text-shadow:0_2px_14px_rgba(0,0,0,0.85)] md:text-base"
         >
           {body}
         </motion.p>

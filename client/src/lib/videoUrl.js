@@ -27,6 +27,7 @@ export function getYouTubeEmbedUrl(url, { controls = false } = {}) {
     rel: '0',
     playsinline: '1',
     modestbranding: '1',
+    vq: 'hd1080',
   });
   return `https://www.youtube-nocookie.com/embed/${id}?${params.toString()}`;
 }
