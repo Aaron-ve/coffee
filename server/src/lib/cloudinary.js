@@ -26,6 +26,26 @@ export async function uploadMedia(dataUrl, folder) {
 
 export const uploadImage = (dataUrl, folder) => uploadMedia(dataUrl, folder);
 
+// Returns a short-lived signature for direct browser uploads without exposing the API secret.
+export function createUploadSignature(folder = 'content') {
+  if (!cloudinaryConfigured) {
+    throw new HttpError(503, 'Media hosting (Cloudinary) is not configured on the server.');
+  }
+  const timestamp = Math.round(Date.now() / 1000);
+  const fullFolder = `buna-coffee/${folder}`;
+  const signature = cloudinary.utils.api_sign_request(
+    { timestamp, folder: fullFolder },
+    env.cloudinary.apiSecret,
+  );
+  return {
+    cloudName: env.cloudinary.cloudName,
+    apiKey: env.cloudinary.apiKey,
+    timestamp,
+    folder: fullFolder,
+    signature,
+  };
+}
+
 // Best-effort cleanup. A failed delete must not block the database change.
 export async function destroyImage(publicId) {
   if (!publicId || !cloudinaryConfigured) return;

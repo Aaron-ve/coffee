@@ -96,6 +96,18 @@ export async function listContactMessages(req, res) {
   res.json({ items, unread, pagination: { page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)) } });
 }
 
+export async function getSitemap(_req, res) {
+  const canonicalSetting = await db.siteSetting.findUnique({ where: { key: 'seo.canonicalUrl' } });
+  const baseUrl = (canonicalSetting?.value || 'https://bunacoffee.example').replace(/\/$/, '');
+  const routes = ['', '/story', '/experience', '/menu', '/gallery', '/contact'];
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = routes
+    .map((p) => `  <url><loc>${baseUrl}${p || '/'}</loc><lastmod>${today}</lastmod></url>`)
+    .join('\n');
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  res.type('application/xml').send(xml);
+}
+
 export async function updateContactMessage(req, res) {
   const item = await db.contactMessage.update({ where: { id: req.params.id }, data: { isRead: req.body.isRead } });
   res.json({ item });

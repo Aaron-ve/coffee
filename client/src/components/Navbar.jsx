@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { brand } from '../data/siteContent.js';
+import { useSiteData } from '../context/SiteDataContext.jsx';
 
 const links = [
   { to: '/story', label: 'Our Story' },
@@ -15,6 +16,7 @@ const links = [
 export default function Navbar({ solid }) {
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const { site } = useSiteData();
 
   useEffect(() => setOpen(false), [location.pathname]);
 
@@ -31,8 +33,12 @@ export default function Navbar({ solid }) {
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
       <nav className="flex items-center justify-between px-6 md:px-12 lg:px-20 h-20" aria-label="Main">
-        <Link to="/" className="font-display text-cream text-xl tracking-[0.2em]" aria-label={`${brand.name} home`}>
-          BUNA
+        <Link to="/" className="font-display text-cream text-xl tracking-[0.2em] flex items-center gap-3" aria-label={`${site?.name || brand.name} home`}>
+          {site?.logoUrl ? (
+            <img src={site.logoUrl} alt={site.name || brand.name} className="h-8 w-auto object-contain" />
+          ) : (
+            site?.name || 'BUNA'
+          )}
         </Link>
 
         <ul className="hidden lg:flex items-center gap-10">

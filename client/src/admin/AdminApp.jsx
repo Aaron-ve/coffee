@@ -10,6 +10,10 @@ import ContentPage from './pages/ContentPage.jsx';
 import MessagesPage from './pages/MessagesPage.jsx';
 import ActivityLogsPage from './pages/ActivityLogsPage.jsx';
 import QrMenuPage from './pages/QrMenuPage.jsx';
+import MediaLibraryPage from './pages/MediaLibraryPage.jsx';
+import SeoPage from './pages/SeoPage.jsx';
+import RolesPage from './pages/RolesPage.jsx';
+import BackupPage from './pages/BackupPage.jsx';
 import UsersPage from './pages/UsersPage.jsx';
 import AccountPage from './pages/AccountPage.jsx';
 import { Spinner } from './components/ui.jsx';
@@ -38,10 +42,14 @@ function AdminRoutes() {
         <Route path="products" element={<ProductsPage />} />
         <Route path="qr" element={<QrMenuPage />} />
         <Route path="categories" element={<CategoriesPage />} />
+        <Route path="media" element={<MediaLibraryPage />} />
         <Route path="gallery" element={<GalleryPage />} />
         <Route path="content" element={<ContentPage />} />
+        <Route path="seo" element={<SeoPage />} />
         <Route path="messages" element={<MessagesPage />} />
         <Route path="activity" element={<ActivityLogsPage />} />
+        <Route path="roles" element={<RolesPage />} />
+        <Route path="backup" element={<RequireRole role="SUPER_ADMIN"><BackupPage /></RequireRole>} />
         <Route path="users" element={<RequireRole role="SUPER_ADMIN"><UsersPage /></RequireRole>} />
         <Route path="account" element={<AccountPage />} />
       </Route>

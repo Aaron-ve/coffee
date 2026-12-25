@@ -74,7 +74,23 @@ export function SiteDataProvider({ children }) {
       };
     };
 
-    return { contact, hours, getContent, loaded: raw.loaded };
+    const site = {
+      name: s?.['site.name'] || 'BUNA',
+      logoUrl: s?.['site.logoUrl'] || '',
+      faviconUrl: s?.['site.faviconUrl'] || '',
+      announcement: s?.['site.announcement'] || '',
+      footerTagline: s?.['site.footerTagline'] || 'Rooted in Ethiopia. Crafted for the world.',
+    };
+
+    const seo = {
+      title: s?.['seo.title'] || '',
+      description: s?.['seo.description'] || '',
+      canonicalUrl: s?.['seo.canonicalUrl'] || '',
+      ogImageUrl: s?.['seo.ogImageUrl'] || '',
+      robots: s?.['seo.robots'] || 'index, follow',
+    };
+
+    return { contact, hours, site, seo, getContent, loaded: raw.loaded };
   }, [raw]);
 
   return <SiteDataContext.Provider value={value}>{children}</SiteDataContext.Provider>;

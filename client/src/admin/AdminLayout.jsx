@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Coffee, Tags, Images, FileText, Mail, Users, UserCog, LogOut, QrCode, History } from 'lucide-react';
+import { LayoutDashboard, Coffee, Tags, Images, FileText, Mail, Users, UserCog, LogOut, QrCode, History, FolderOpen, Globe, Shield, DatabaseBackup } from 'lucide-react';
 import { useAuth } from './auth/AuthContext.jsx';
 import { Button } from './components/ui.jsx';
 
@@ -8,10 +8,14 @@ const NAV = [
   { to: '/admin/menu', label: 'Menu Management', icon: Coffee },
   { to: '/admin/qr', label: 'QR Digital Menu', icon: QrCode },
   { to: '/admin/categories', label: 'Categories', icon: Tags },
+  { to: '/admin/media', label: 'Media Library', icon: FolderOpen },
   { to: '/admin/gallery', label: 'Gallery', icon: Images },
   { to: '/admin/content', label: 'Content & Settings', icon: FileText },
+  { to: '/admin/seo', label: 'SEO & Branding', icon: Globe },
   { to: '/admin/messages', label: 'Messages', icon: Mail },
   { to: '/admin/activity', label: 'Activity Logs', icon: History },
+  { to: '/admin/roles', label: 'Roles & Permissions', icon: Shield },
+  { to: '/admin/backup', label: 'Backup & Export', icon: DatabaseBackup, superOnly: true },
   { to: '/admin/users', label: 'Users', icon: Users, superOnly: true },
   { to: '/admin/account', label: 'Account', icon: UserCog },
 ];

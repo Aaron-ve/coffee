@@ -3,12 +3,16 @@ import { brand } from '../data/siteContent.js';
 import { useSiteData } from '../context/SiteDataContext.jsx';
 
 export default function Footer() {
-  const { contact } = useSiteData();
+  const { contact, site } = useSiteData();
   return (
     <footer className="bg-espresso text-cream/80 px-6 md:px-12 lg:px-20 pt-20 pb-10">
       <div className="container-wide grid gap-14 md:grid-cols-3">
         <div className="flex flex-col gap-5">
-          <p className="font-display text-2xl text-cream tracking-[0.2em]">BUNA</p>
+          {site?.logoUrl ? (
+            <img src={site.logoUrl} alt={site.name || brand.name} className="h-10 w-auto object-contain self-start" />
+          ) : (
+            <p className="font-display text-2xl text-cream tracking-[0.2em]">{site?.name || 'BUNA'}</p>
+          )}
           <p className="text-sm leading-relaxed max-w-xs">{brand.statement}</p>
         </div>
 
@@ -30,8 +34,8 @@ export default function Footer() {
       </div>
 
       <div className="container-wide mt-16 pt-6 border-t border-cream/15 flex flex-col md:flex-row justify-between gap-3 text-xs text-cream/50">
-        <p>© {new Date().getFullYear()} BUNA COFFEE. All rights reserved.</p>
-        <p>Rooted in Ethiopia. Crafted for the world.</p>
+        <p>© {new Date().getFullYear()} {site?.name || 'BUNA COFFEE'}. All rights reserved.</p>
+        <p>{site?.footerTagline || 'Rooted in Ethiopia. Crafted for the world.'}</p>
       </div>
     </footer>
   );

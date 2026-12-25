@@ -21,7 +21,11 @@ r.get('/gallery', c.listAdminGallery);
 r.get('/messages', s.listContactMessages);
 r.patch('/messages/:id', validate(messageUpdateSchema), s.updateContactMessage);
 
+r.get('/media', admin.listMediaLibrary);
 r.post('/uploads', validate(uploadSchema), admin.uploadMedia);
+r.post('/uploads/signature', admin.getUploadSignature);
+
+r.get('/backup', requireRole('SUPER_ADMIN'), admin.exportBackup);
 
 r.get('/users', requireRole('SUPER_ADMIN'), admin.listUsers);
 r.post('/users', requireRole('SUPER_ADMIN'), validate(userCreateSchema), admin.createUser);

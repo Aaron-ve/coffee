@@ -66,6 +66,8 @@ export const contentSchema = z.object({
 export const SETTING_KEYS = [
   'contact.phone', 'contact.email', 'contact.address', 'contact.mapsEmbedUrl',
   'social.instagram', 'social.facebook', 'social.tiktok',
+  'site.name', 'site.logoUrl', 'site.faviconUrl', 'site.announcement', 'site.footerTagline',
+  'seo.title', 'seo.description', 'seo.canonicalUrl', 'seo.ogImageUrl', 'seo.robots',
 ];
 export const settingsSchema = z.object({
   values: z.record(z.enum(SETTING_KEYS), z.string().max(500)),
