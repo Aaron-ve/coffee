@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { slugify } from '../src/lib/slugify.js';
 import {
   loginSchema, productSchema, contactSchema, hoursSchema, uploadSchema, passwordChangeSchema, settingsSchema,
+  bulkAvailabilitySchema, contentSchema,
 } from '../src/validators/schemas.js';
 
 test('slugify produces URL-safe slugs', () => {
@@ -55,5 +56,17 @@ test('password change requires an 8+ character new password', () => {
 
 test('settings schema only accepts whitelisted keys', () => {
   assert.ok(settingsSchema.parse({ values: { 'contact.phone': '+251 00 000 0000' } }));
+  assert.ok(settingsSchema.parse({ values: { 'seo.title': 'BUNA COFFEE', 'site.announcement': 'Open daily' } }));
   assert.throws(() => settingsSchema.parse({ values: { 'admin.secret': 'x' } }));
+});
+
+test('bulk availability schema validates product id list and boolean flag', () => {
+  assert.ok(bulkAvailabilitySchema.parse({ ids: ['p1', 'p2'], isAvailable: false }));
+  assert.throws(() => bulkAvailabilitySchema.parse({ ids: [], isAvailable: true }));
+});
+
+test('content schema accepts homepage layout JSON payloads', () => {
+  const payload = { key: 'home.layout', title: 'Homepage Layout', body: JSON.stringify([{ id: 'hero', visible: true, heading: 'BUNA' }]) };
+  assert.ok(contentSchema.parse(payload));
+  assert.throws(() => contentSchema.parse({ key: 'INVALID KEY!', body: 'nope' }));
 });
