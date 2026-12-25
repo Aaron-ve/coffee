@@ -1,29 +1,39 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { heroCopy, heritage, philosophy, experienceSteps } from '../data/siteContent.js';
+import { heroCopy, heritage, experienceSteps } from '../data/siteContent.js';
 import { useSiteData } from '../context/SiteDataContext.jsx';
+import { fetchMenu } from '../services/menuService.js';
 import { sampleMenu } from '../data/sampleMenu.js';
-import { sampleGallery } from '../data/sampleGallery.js';
-import SectionHeading from '../components/SectionHeading.jsx';
 import Reveal from '../components/Reveal.jsx';
 import { useDocumentMeta } from '../hooks/useDocumentMeta.js';
 
 const photos = {
-  // Bold, dark moody roasting aesthetic default (can be overridden by admin via upload or URL link).
+  // Dramatic dark industrial roastery photography (royalty-free Unsplash; admin can override hero via upload or URL).
   hero: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=2400&q=90',
-  origin: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=1200&q=88',
-  cup: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1100&q=88',
-  beans: 'https://images.unsplash.com/photo-1559525839-b184a4d698c7?auto=format&fit=crop&w=1100&q=88',
+  roast: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=1600&q=88',
+  pour: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=88',
+  beans: 'https://images.unsplash.com/photo-1559525839-b184a4d698c7?auto=format&fit=crop&w=1200&q=88',
+  espresso: 'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=1200&q=88',
   ceremony: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1800&q=88',
-  interior: 'https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1800&q=88',
+  house: 'https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1800&q=88',
 };
 
-function Image({ src, alt, className = '' }) {
-  return <div className={`overflow-hidden ${className}`}><img src={src} alt={alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out hover:scale-[1.045]" /></div>;
+function MediaFrame({ src, alt, className = '' }) {
+  return (
+    <div className={`overflow-hidden bg-[#16110d] ${className}`}>
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        className="h-full w-full object-cover brightness-[0.86] contrast-[1.06] transition-transform duration-[1400ms] ease-out group-hover:scale-[1.045] hover:scale-[1.03]"
+      />
+    </div>
+  );
 }
 
+/* 1. Full-bleed dark industrial roastery hero (admin editable: image/video file upload or URL link) */
 function Hero() {
   const { getContent } = useSiteData();
   const [videoFailed, setVideoFailed] = useState(false);
@@ -32,11 +42,11 @@ function Hero() {
   const posterImage = hero.imageUrl || photos.hero;
 
   return (
-    <section className="buna-hero relative min-h-[94svh] md:min-h-[100svh] overflow-hidden bg-[#0e0a07] text-cream">
+    <section className="buna-hero relative min-h-[94svh] md:min-h-[100svh] overflow-hidden bg-[#0c0907] text-[#fbf5e9]">
       {activeVideo ? (
         <video
           key={activeVideo}
-          className="absolute inset-0 h-full w-full object-cover buna-hero-image brightness-[0.72] contrast-[1.08]"
+          className="absolute inset-0 h-full w-full object-cover buna-hero-image brightness-[0.68] contrast-[1.1]"
           autoPlay muted loop playsInline preload="metadata"
           poster={posterImage}
           onError={() => setVideoFailed(true)}
@@ -48,149 +58,308 @@ function Hero() {
         <img
           src={posterImage}
           alt="Dark roasted Ethiopian coffee crafted in a moody roastery setting"
-          className="absolute inset-0 h-full w-full object-cover buna-hero-image brightness-[0.68] contrast-[1.12] saturate-[0.92]"
+          className="absolute inset-0 h-full w-full object-cover buna-hero-image brightness-[0.62] contrast-[1.14] saturate-[0.9]"
           fetchPriority="high"
         />
       )}
 
-      {/* Dramatic moody industrial overlays inspired by artisan coffee roasteries */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(14,10,7,0.28)_0%,rgba(14,10,7,0.82)_100%)]" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0e0a07] via-transparent to-[#0e0a07]/65" />
+      {/* Atmospheric vignette & deep charcoal fades */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(12,9,7,0.22)_0%,rgba(12,9,7,0.88)_100%)]" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0c0907] via-transparent to-[#0c0907]/70" />
 
-      <div className="relative z-10 mx-auto flex min-h-[94svh] md:min-h-[100svh] max-w-[1440px] flex-col items-center justify-center px-6 pb-20 pt-36 text-center md:px-14">
+      <div className="relative z-10 mx-auto flex min-h-[94svh] md:min-h-[100svh] max-w-[1440px] flex-col items-center justify-center px-6 pb-24 pt-36 text-center md:px-14">
         <motion.p
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: .75 }}
-          className="mb-8 inline-flex items-center gap-4 border border-[#c49a5a]/45 bg-[#0e0a07]/55 px-5 py-2 text-[10px] uppercase tracking-[.38em] text-[#e0bd88] backdrop-blur-sm md:text-xs"
+          transition={{ duration: 0.7 }}
+          className="mb-8 inline-flex items-center gap-3 border border-[#c49a5a]/50 bg-[#0c0907]/65 px-5 py-2 text-[10px] font-medium uppercase tracking-[.38em] text-[#e0bd88] backdrop-blur-sm md:text-xs"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-[#c49a5a]" />
           {heroCopy.eyebrow}
         </motion.p>
 
         <motion.h1
-          initial={{ opacity: 0, y: 28 }}
+          initial={{ opacity: 0, y: 26 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: .1, ease: [.2,.8,.2,1] }}
-          className="max-w-5xl whitespace-pre-line font-display text-[clamp(3.4rem,8.4vw,8.2rem)] leading-[.92] tracking-[-.05em] text-[#fbf5e9] drop-shadow-[0_6px_32px_rgba(0,0,0,0.55)]"
+          transition={{ duration: 0.95, delay: 0.1, ease: [0.2, 0.8, 0.2, 1] }}
+          className="max-w-5xl whitespace-pre-line font-display text-[clamp(3.4rem,8.8vw,8.5rem)] leading-[.9] tracking-[-.05em] text-[#fbf5e9] drop-shadow-[0_10px_40px_rgba(0,0,0,0.65)]"
         >
           {hero.title}
         </motion.h1>
 
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: .9, delay: .28 }}
-          className="mt-8 max-w-xl text-sm leading-7 text-[#f4eadd]/85 md:text-base"
+          transition={{ duration: 0.85, delay: 0.26 }}
+          className="mt-8 max-w-xl text-sm leading-7 text-[#f4eadd]/80 md:text-base"
         >
           {hero.body}
         </motion.p>
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: .9, delay: .4 }}
+          transition={{ duration: 0.85, delay: 0.38 }}
           className="mt-10 flex flex-wrap items-center justify-center gap-4"
         >
           <Link
             to="/menu"
-            className="group inline-flex items-center gap-4 bg-[#c39a5d] px-8 py-4 text-[11px] font-semibold uppercase tracking-[.22em] text-[#140e09] transition-colors hover:bg-[#f1e5d1]"
+            className="group inline-flex items-center gap-4 bg-[#c49a5a] px-8 py-4 text-[11px] font-semibold uppercase tracking-[.24em] text-[#110c08] transition-colors hover:bg-[#fbf5e9]"
           >
             Explore the menu
             <ArrowUpRight size={16} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>
           <Link
             to="/story"
-            className="inline-flex items-center gap-3 border border-[#e0bd88]/45 bg-[#0e0a07]/45 px-8 py-4 text-[11px] uppercase tracking-[.22em] text-[#fbf5e9] backdrop-blur-sm transition-colors hover:border-[#c49a5a] hover:bg-[#c49a5a]/15"
+            className="inline-flex items-center gap-3 border border-[#e0bd88]/45 bg-[#0c0907]/50 px-8 py-4 text-[11px] font-medium uppercase tracking-[.24em] text-[#fbf5e9] backdrop-blur-sm transition-colors hover:border-[#c49a5a] hover:bg-[#c49a5a]/15"
           >
             Our story
           </Link>
         </motion.div>
       </div>
 
-      {/* Bottom brass rule & anchor */}
-      <div className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-between border-t border-white/10 bg-[#0e0a07]/50 px-6 py-4 text-[9px] uppercase tracking-[.3em] text-white/65 backdrop-blur-sm md:px-14">
+      {/* Bottom brass strip */}
+      <div className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-between border-t border-[#c49a5a]/25 bg-[#0c0907]/70 px-6 py-4 text-[9px] uppercase tracking-[.32em] text-[#e0bd88]/80 backdrop-blur-sm md:px-14">
         <span>Roasted with heritage · Ethiopian Craft</span>
-        <span className="hidden items-center gap-3 md:inline-flex"><span className="h-px w-10 bg-[#c49a5a]" /> Scroll to discover</span>
+        <span className="hidden items-center gap-3 md:inline-flex">
+          <span className="h-px w-10 bg-[#c49a5a]" /> Scroll to explore
+        </span>
       </div>
     </section>
   );
 }
 
-function Intro() {
-  return (
-    <section className="bg-[#f5f0e7] px-6 py-24 md:px-14 md:py-36 lg:px-24">
-      <div className="mx-auto grid max-w-[1400px] gap-14 lg:grid-cols-12 lg:items-center">
-        <Reveal className="lg:col-span-5">
-          <p className="eyebrow mb-7">01 — The origin</p>
-          <h2 className="font-display text-[clamp(2.8rem,5.4vw,5.5rem)] leading-[.98] tracking-[-.045em] text-[#241810]">A story that begins <em className="text-[#a77c46]">with a cup.</em></h2>
-        </Reveal>
-        <Reveal delay={.12} className="lg:col-span-5 lg:col-start-8">
-          <p className="mb-7 text-base leading-8 text-[#62564a]">{heritage.body[0]}</p>
-          <p className="mb-9 text-base leading-8 text-[#62564a]">{heritage.body[1]}</p>
-          <Link to="/story" className="inline-flex items-center gap-4 border-b border-[#b58a53] pb-3 text-[10px] font-semibold uppercase tracking-[.24em] text-[#2a1b12] hover:text-[#a77c46]">Discover our heritage <ArrowUpRight size={15}/></Link>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
+/* 2. Dark high-contrast featured roasts / menu strip */
+function FeaturedStrip() {
+  const [items, setItems] = useState(() => sampleMenu.filter((i) => i.isFeatured).slice(0, 3));
 
-function OriginFeature() {
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchMenu({ signal: controller.signal })
+      .then((res) => {
+        const featured = (res.items || []).filter((i) => i.isFeatured && i.isAvailable).slice(0, 3);
+        const picks = featured.length ? featured : (res.items || []).slice(0, 3);
+        if (picks.length) setItems(picks);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  const fallbackImgs = [photos.pour, photos.beans, photos.espresso];
+
   return (
-    <section className="bg-[#e9dfcf] px-6 py-16 md:px-14 md:py-24 lg:px-24">
-      <div className="mx-auto grid max-w-[1400px] gap-4 md:grid-cols-12">
-        <Image src={photos.origin} alt="Coffee beans and a freshly prepared cup" className="h-[420px] md:col-span-7 md:h-[680px]" />
-        <div className="flex flex-col justify-between bg-[#21150f] p-8 text-[#f7efe2] md:col-span-5 md:p-12">
-          <div><p className="eyebrow mb-10">The Ethiopian coffee tradition</p><h2 className="font-display text-4xl leading-tight md:text-6xl">More than a drink. <em className="text-[#c49a65]">A way to gather.</em></h2></div>
-          <div className="mt-16"><p className="max-w-sm text-sm leading-7 text-white/65">From the first aroma of roasting beans to the final shared pour, coffee is an invitation to slow down and connect.</p><Link to="/experience" className="mt-8 inline-flex items-center gap-3 text-[10px] uppercase tracking-[.25em] text-[#d6b17b] hover:text-white">Experience the ritual <ArrowUpRight size={15}/></Link></div>
+    <section className="border-t border-white/10 bg-[#120e0b] px-6 py-24 text-[#fbf5e9] md:px-14 md:py-32 lg:px-20">
+      <div className="mx-auto max-w-[1440px]">
+        <div className="mb-14 flex flex-col gap-6 border-b border-white/10 pb-10 md:mb-16 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="mb-4 text-[10px] font-medium uppercase tracking-[.35em] text-[#c49a5a]">01 — Signature pours</p>
+            <h2 className="font-display text-[clamp(2.6rem,5vw,4.8rem)] leading-[.96] tracking-[-.04em] text-[#fbf5e9]">
+              Crafted for bold taste.
+            </h2>
+          </div>
+          <Link
+            to="/menu"
+            className="inline-flex items-center gap-3 border border-[#c49a5a]/45 px-6 py-3 text-[10px] font-semibold uppercase tracking-[.24em] text-[#e0bd88] transition-colors hover:bg-[#c49a5a] hover:text-[#110c08]"
+          >
+            View full menu <ArrowRight size={14} />
+          </Link>
+        </div>
+
+        <div className="grid gap-px bg-white/10 md:grid-cols-3">
+          {items.map((item, i) => (
+            <Reveal key={item.id || item.name} delay={i * 0.08}>
+              <Link
+                to="/menu"
+                className="group flex h-full flex-col bg-[#16110d] transition-colors hover:bg-[#1d1610]"
+              >
+                <div className="relative overflow-hidden border-b border-white/10">
+                  <MediaFrame
+                    src={item.imageUrl || fallbackImgs[i % fallbackImgs.length]}
+                    alt={item.name}
+                    className="aspect-[4/3] w-full"
+                  />
+                  <span className="absolute left-4 top-4 border border-[#c49a5a]/40 bg-[#0c0907]/80 px-3 py-1.5 text-[9px] uppercase tracking-[.24em] text-[#e0bd88] backdrop-blur-sm">
+                    {item.category || 'Buna House'}
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col justify-between p-7">
+                  <div>
+                    <div className="flex items-start justify-between gap-4">
+                      <h3 className="font-display text-2xl leading-tight text-[#fbf5e9] md:text-[1.75rem]">
+                        {item.name}
+                      </h3>
+                      <span className="text-[10px] tracking-[.22em] text-[#c49a5a]">0{i + 1}</span>
+                    </div>
+                    <p className="mt-3 text-sm leading-6 text-[#e9dfd2]/65">
+                      {item.description || 'Roasted and poured fresh to order.'}
+                    </p>
+                  </div>
+                  <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5 text-[10px] uppercase tracking-[.24em]">
+                    <span className="text-[#c49a5a]">
+                      {item.priceEtb != null ? `${item.priceEtb} ETB` : 'Ask in café'}
+                    </span>
+                    <span className="inline-flex items-center gap-2 text-[#fbf5e9]/80 transition-colors group-hover:text-[#e0bd88]">
+                      Order <ArrowUpRight size={14} />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-function Collection() {
-  const featured = sampleMenu.filter((i) => i.isFeatured).slice(0, 3);
-  const fallback = [
-    { name: 'The slow pour', description: 'A considered cup, prepared with patience.', category: 'Coffee' },
-    { name: 'The signature blend', description: 'A rich expression of Ethiopian coffee character.', category: 'Signature' },
-    { name: 'A moment to savour', description: 'A little pause in the rhythm of the day.', category: 'Experience' },
-  ];
-  const items = featured.length ? featured : fallback;
-  const imgs = [photos.cup, photos.beans, photos.origin];
+/* 3. Full-width dark split storytelling & origin bands */
+function OriginStory() {
   return (
-    <section className="bg-[#f8f5ef] px-6 py-24 md:px-14 md:py-32 lg:px-24">
-      <div className="mx-auto max-w-[1400px]">
-        <div className="mb-14 flex flex-col gap-6 md:mb-20 md:flex-row md:items-end md:justify-between">
-          <div><p className="eyebrow mb-5">02 — Curated for you</p><h2 className="font-display text-5xl tracking-[-.04em] text-[#241810] md:text-7xl">The signature collection</h2></div>
-          <Link to="/menu" className="inline-flex items-center gap-3 text-[10px] uppercase tracking-[.24em] text-[#34251b] hover:text-[#a77c46]">View full menu <ArrowRight size={15}/></Link>
+    <section className="border-t border-white/10 bg-[#0c0907] text-[#fbf5e9]">
+      <div className="mx-auto grid max-w-[1600px] lg:grid-cols-2">
+        <div className="relative min-h-[420px] overflow-hidden border-b border-white/10 lg:min-h-[680px] lg:border-b-0 lg:border-r">
+          <MediaFrame src={photos.roast} alt="Roasted Ethiopian coffee beans close-up" className="h-full w-full" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0c0907]/70 via-transparent to-transparent" />
+          <div className="absolute bottom-8 left-8 border border-[#c49a5a]/45 bg-[#0c0907]/75 px-4 py-2 text-[9px] uppercase tracking-[.32em] text-[#e0bd88] backdrop-blur-sm">
+            Single-origin Ethiopian heritage
+          </div>
         </div>
-        <div className="grid gap-7 md:grid-cols-3">
-          {items.map((item, i) => <Reveal key={item.id || item.name} delay={i * .1}><Link to="/menu" className="group block"><div className="relative overflow-hidden bg-[#e8dfd1]"><Image src={imgs[i]} alt={item.name} className="aspect-[4/5] w-full"/><span className="absolute bottom-5 left-5 bg-[#f8f5ef]/90 px-4 py-2 text-[9px] uppercase tracking-[.22em] text-[#34251b]">{item.category || 'BUNA selection'}</span><span className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full bg-[#f8f5ef] text-[#241810] transition-transform group-hover:rotate-45"><ArrowUpRight size={17}/></span></div><div className="mt-6 flex items-start justify-between gap-4"><div><h3 className="font-display text-2xl text-[#241810] md:text-3xl">{item.name}</h3><p className="mt-2 max-w-xs text-sm leading-6 text-[#75695c]">{item.description}</p></div><span className="mt-1 text-[9px] tracking-[.2em] text-[#a77c46]">0{i+1}</span></div></Link></Reveal>)}
+
+        <div className="flex flex-col justify-between bg-[#14100c] px-6 py-20 md:px-14 lg:px-20 lg:py-24">
+          <Reveal>
+            <p className="mb-6 text-[10px] font-medium uppercase tracking-[.35em] text-[#c49a5a]">02 — The philosophy</p>
+            <h2 className="font-display text-[clamp(2.6rem,4.6vw,4.6rem)] leading-[.98] tracking-[-.04em] text-[#fbf5e9]">
+              A story that begins <em className="text-[#c49a5a]">in the fire.</em>
+            </h2>
+            <p className="mt-8 max-w-lg text-sm leading-8 text-[#e9dfd2]/75 md:text-base">{heritage.body[0]}</p>
+            <p className="mt-5 max-w-lg text-sm leading-8 text-[#e9dfd2]/65 md:text-base">{heritage.body[1]}</p>
+          </Reveal>
+
+          <div className="mt-14 grid grid-cols-3 gap-4 border-t border-white/10 pt-8">
+            <div>
+              <p className="font-display text-3xl text-[#c49a5a]">100%</p>
+              <p className="mt-1 text-[9px] uppercase tracking-[.22em] text-white/55">Ethiopian craft</p>
+            </div>
+            <div>
+              <p className="font-display text-3xl text-[#c49a5a]">Fresh</p>
+              <p className="mt-1 text-[9px] uppercase tracking-[.22em] text-white/55">Roasted daily</p>
+            </div>
+            <div>
+              <p className="font-display text-3xl text-[#c49a5a]">03</p>
+              <p className="mt-1 text-[9px] uppercase tracking-[.22em] text-white/55">Ceremony pours</p>
+            </div>
+          </div>
+
+          <div className="mt-12">
+            <Link
+              to="/story"
+              className="group inline-flex items-center gap-4 border-b border-[#c49a5a] pb-3 text-[10px] font-semibold uppercase tracking-[.28em] text-[#e0bd88] hover:text-white"
+            >
+              Read our full story <ArrowUpRight size={15} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </Link>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-function Ceremony() {
+/* 4. High-contrast ceremony / ritual grid with sharp copper borders */
+function CeremonyGrid() {
   return (
-    <section className="relative overflow-hidden bg-[#1d130e] text-[#f8f1e6]">
-      <Image src={photos.ceremony} alt="Coffee being prepared and shared" className="absolute inset-0 h-full w-full opacity-25"/>
-      <div className="absolute inset-0 bg-gradient-to-r from-[#1d130e] via-[#1d130e]/90 to-[#1d130e]/55"/>
-      <div className="relative mx-auto grid max-w-[1400px] gap-16 px-6 py-24 md:px-14 md:py-32 lg:grid-cols-2 lg:px-24">
-        <div><p className="eyebrow mb-7">03 — The ceremony</p><h2 className="font-display text-5xl leading-[1.02] tracking-[-.04em] md:text-7xl">An ancient ritual.<br/><em className="text-[#c49a65]">A timeless welcome.</em></h2><p className="mt-8 max-w-md text-sm leading-8 text-white/65">The Ethiopian coffee ceremony is a celebration of presence, generosity and togetherness. Every stage has its own rhythm.</p><Link to="/experience" className="mt-10 inline-flex items-center gap-4 border-b border-[#c49a65] pb-3 text-[10px] uppercase tracking-[.24em] text-[#e0bd88]">Discover the ceremony <ArrowUpRight size={15}/></Link></div>
-        <div className="grid grid-cols-2 gap-px self-end bg-white/15">{experienceSteps.map((step,i)=><div key={step.title} className="bg-[#21160f]/90 p-6 md:p-9"><span className="font-display text-3xl text-[#c49a65]">0{i+1}</span><h3 className="mt-5 font-display text-xl text-white md:text-2xl">{step.title}</h3></div>)}</div>
+    <section className="relative overflow-hidden border-t border-white/10 bg-[#0f0b08] text-[#fbf5e9]">
+      <img
+        src={photos.ceremony}
+        alt="Coffee ceremony atmosphere"
+        loading="lazy"
+        className="absolute inset-0 h-full w-full object-cover opacity-[0.16] contrast-[1.1]"
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0c0907] via-[#0c0907]/90 to-[#0c0907]/70" />
+
+      <div className="relative z-10 mx-auto max-w-[1440px] px-6 py-24 md:px-14 md:py-32 lg:px-20">
+        <div className="grid gap-14 lg:grid-cols-12 lg:items-end">
+          <Reveal className="lg:col-span-5">
+            <p className="mb-6 text-[10px] font-medium uppercase tracking-[.35em] text-[#c49a5a]">03 — The ritual</p>
+            <h2 className="font-display text-[clamp(2.8rem,5vw,4.8rem)] leading-[.96] tracking-[-.04em] text-[#fbf5e9]">
+              An ancient ceremony.<br /><em className="text-[#c49a5a]">Modern precision.</em>
+            </h2>
+            <p className="mt-7 max-w-md text-sm leading-8 text-[#e9dfd2]/70">
+              Every stage carries its own heat, scent, and rhythm—honoring the timeless Ethiopian coffee gathering inside a bold, modern roastery space.
+            </p>
+            <Link
+              to="/experience"
+              className="mt-10 inline-flex items-center gap-4 bg-[#c49a5a] px-7 py-4 text-[10px] font-semibold uppercase tracking-[.24em] text-[#110c08] transition-colors hover:bg-[#fbf5e9]"
+            >
+              Experience the ritual <ArrowUpRight size={15} />
+            </Link>
+          </Reveal>
+
+          <div className="grid gap-px bg-[#c49a5a]/25 sm:grid-cols-2 lg:col-span-7">
+            {experienceSteps.map((step, i) => (
+              <div
+                key={step.title}
+                className="flex flex-col justify-between bg-[#140f0b]/95 p-8 transition-colors hover:bg-[#1c150f]"
+              >
+                <span className="font-display text-4xl text-[#c49a5a]">0{i + 1}</span>
+                <div className="mt-8">
+                  <h3 className="font-display text-2xl text-[#fbf5e9]">{step.title}</h3>
+                  {step.description && (
+                    <p className="mt-2 text-xs leading-6 text-[#e9dfd2]/60">{step.description}</p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
 }
 
-function House() {
-  return <section className="bg-[#e9dfcf] px-6 py-16 md:px-14 md:py-24 lg:px-24"><div className="mx-auto grid max-w-[1400px] gap-5 md:grid-cols-12"><div className="flex min-h-[360px] flex-col justify-between bg-[#c8ad88] p-8 md:col-span-4 md:p-11"><p className="text-[10px] uppercase tracking-[.28em] text-[#4b3828]">A place to belong</p><h2 className="font-display text-4xl leading-tight text-[#241810] md:text-5xl">Come for the coffee. Stay for the feeling.</h2><Link to="/contact" className="inline-flex items-center gap-3 text-[10px] uppercase tracking-[.22em] text-[#241810]">Find your way here <ArrowUpRight size={15}/></Link></div><Image src={photos.interior} alt="Warm contemporary coffee house interior" className="min-h-[360px] md:col-span-8"/></div></section>;
+/* 5. Bold visit / coffee house callout */
+function VisitCallout() {
+  return (
+    <section className="border-t border-[#c49a5a]/25 bg-[#0c0907] px-6 py-20 text-[#fbf5e9] md:px-14 md:py-28 lg:px-20">
+      <div className="mx-auto grid max-w-[1440px] gap-px bg-white/10 lg:grid-cols-12">
+        <div className="flex flex-col justify-between bg-[#c49a5a] p-10 text-[#110c08] lg:col-span-5 lg:p-14">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[.34em] text-[#110c08]/75">04 — Visit the house</p>
+            <h2 className="mt-6 font-display text-[clamp(2.4rem,4vw,4rem)] leading-[.98] tracking-[-.04em]">
+              Come for the roast. Stay for the craft.
+            </h2>
+          </div>
+          <div className="mt-12 flex flex-wrap gap-3">
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-3 bg-[#110c08] px-7 py-4 text-[10px] font-semibold uppercase tracking-[.24em] text-[#fbf5e9] transition-colors hover:bg-[#231912]"
+            >
+              Find us &amp; hours <ArrowUpRight size={15} />
+            </Link>
+            <Link
+              to="/gallery"
+              className="inline-flex items-center gap-3 border border-[#110c08]/40 px-7 py-4 text-[10px] font-semibold uppercase tracking-[.24em] text-[#110c08] transition-colors hover:border-[#110c08]"
+            >
+              View gallery
+            </Link>
+          </div>
+        </div>
+        <div className="relative min-h-[340px] overflow-hidden lg:col-span-7 lg:min-h-[460px]">
+          <MediaFrame src={photos.house} alt="Dark contemporary coffee house interior" className="h-full w-full" />
+        </div>
+      </div>
+    </section>
+  );
 }
 
 export default function Home() {
   useDocumentMeta(null, 'BUNA COFFEE: an elevated Ethiopian coffee experience, rooted in heritage and crafted for the world.');
-  return <><Hero/><Intro/><OriginFeature/><Collection/><Ceremony/><House/></>;
+  return (
+    <>
+      <Hero />
+      <FeaturedStrip />
+      <OriginStory />
+      <CeremonyGrid />
+      <VisitCallout />
+    </>
+  );
 }
