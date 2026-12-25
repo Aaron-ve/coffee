@@ -21,7 +21,7 @@ export const DEFAULT_HOME_SECTIONS = [
     imageUrl: '',
     videoUrl: '',
     overlayOpacity: 35,
-    alignment: 'center',
+    alignment: 'left',
     ctaLabel: 'Explore the menu',
     ctaHref: '/menu',
     secondaryCtaLabel: 'Our story',

@@ -20,7 +20,7 @@ function BuilderPreview({ sections, viewport }) {
       {sections.filter((s) => s.visible).map((s) => {
         if (s.id === 'hero') {
           const opacity = Math.min(90, Math.max(0, Number(s.overlayOpacity ?? 35))) / 100;
-          const alignClass = s.alignment === 'left' ? 'items-start text-left' : 'items-center text-center';
+          const alignClass = s.alignment === 'center' ? 'items-center text-center mx-auto' : 'items-start text-left';
           return (
             <div key={s.id} className="relative min-h-[300px] overflow-hidden px-6 py-16 flex flex-col justify-center">
               {(() => {
@@ -41,7 +41,7 @@ function BuilderPreview({ sections, viewport }) {
                 return <img src={s.imageUrl || DEFAULT_HOME_PHOTOS.hero} alt="" className="absolute inset-0 h-full w-full object-cover" />;
               })()}
               <div className="absolute inset-0 bg-[#0c0907]" style={{ opacity }} />
-              <div className={`relative z-10 flex flex-col ${alignClass} max-w-2xl ${s.alignment === 'left' ? '' : 'mx-auto'}`}>
+              <div className={`relative z-10 flex flex-col ${alignClass} max-w-md`}>
                 {s.eyebrow && <p className="text-[9px] uppercase tracking-[0.32em] text-[#e0bd88] mb-3">{s.eyebrow}</p>}
                 <h3 className="font-display text-3xl md:text-4xl leading-tight whitespace-pre-line">{s.heading}</h3>
                 {s.description && <p className="mt-3 text-xs text-[#f4eadd]/80 leading-relaxed">{s.description}</p>}
@@ -237,9 +237,9 @@ export default function WebsiteBuilderPage() {
               </Field>
               {active.id === 'hero' && (
                 <Field label="Text alignment" htmlFor="wb-align">
-                  <Select id="wb-align" value={active.alignment || 'center'} onChange={(e) => updateSection(active.id, { alignment: e.target.value })}>
-                    <option value="center">Center (dramatic roastery)</option>
-                    <option value="left">Left aligned</option>
+                  <Select id="wb-align" value={active.alignment || 'left'} onChange={(e) => updateSection(active.id, { alignment: e.target.value })}>
+                    <option value="left">Left aligned (leaves video open on right)</option>
+                    <option value="center">Center</option>
                   </Select>
                 </Field>
               )}

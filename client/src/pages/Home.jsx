@@ -38,7 +38,7 @@ function Hero({ config }) {
   const ytEmbed = getYouTubeEmbedUrl(videoUrl);
   const activeVideo = videoUrl && !ytEmbed && !videoFailed ? videoUrl : null;
   const overlayOpacity = Math.min(90, Math.max(0, Number(config?.overlayOpacity ?? 35))) / 100;
-  const isLeft = config?.alignment === 'left';
+  const isLeft = config?.alignment !== 'center';
 
   return (
     <section className="buna-hero relative min-h-[94svh] md:min-h-[100svh] overflow-hidden bg-[#0c0907] text-[#fbf5e9]">
@@ -71,16 +71,23 @@ function Hero({ config }) {
         />
       )}
 
-      {/* Clean, light scrim so the video stays crisp and visible while keeping text readable */}
-      <div className="pointer-events-none absolute inset-0 bg-[#0c0907]" style={{ opacity: overlayOpacity * 0.55 }} />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0c0907]/55 via-transparent to-[#0c0907]/75" />
+      {/* Clean, directional scrim so left text is crisp while the right side of the video stays open */}
+      <div className="pointer-events-none absolute inset-0 bg-[#0c0907]" style={{ opacity: overlayOpacity * 0.4 }} />
+      <div
+        className={`pointer-events-none absolute inset-0 ${
+          isLeft
+            ? 'bg-gradient-to-r from-[#0c0907]/85 via-[#0c0907]/35 to-transparent'
+            : 'bg-gradient-to-b from-[#0c0907]/55 via-transparent to-[#0c0907]/75'
+        }`}
+      />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0c0907]/80 to-transparent" />
 
-      <div className={`relative z-10 mx-auto flex min-h-[94svh] md:min-h-[100svh] max-w-[1440px] flex-col justify-center px-6 pb-24 pt-36 md:px-14 ${isLeft ? 'items-start text-left' : 'items-center text-center'}`}>
+      <div className={`relative z-10 mx-auto flex min-h-[94svh] md:min-h-[100svh] max-w-[1440px] flex-col justify-center px-6 pb-24 pt-36 md:px-14 lg:px-20 ${isLeft ? 'items-start text-left' : 'items-center text-center'}`}>
         <motion.p
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7 }}
-          className="mb-8 inline-flex items-center gap-3 border border-[#c49a5a]/50 bg-[#0c0907]/65 px-5 py-2 text-[10px] font-medium uppercase tracking-[.38em] text-[#e0bd88] backdrop-blur-sm md:text-xs"
+          className="mb-7 inline-flex items-center gap-3 border border-[#c49a5a]/50 bg-[#0c0907]/55 px-4 py-2 text-[10px] font-medium uppercase tracking-[.34em] text-[#e0bd88] backdrop-blur-sm md:text-xs"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-[#c49a5a]" />
           {eyebrow}
@@ -90,7 +97,7 @@ function Hero({ config }) {
           initial={{ opacity: 0, y: 26 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.95, delay: 0.1, ease: [0.2, 0.8, 0.2, 1] }}
-          className="max-w-5xl whitespace-pre-line font-display text-[clamp(3.4rem,8.8vw,8.5rem)] leading-[.9] tracking-[-.05em] text-[#fbf5e9] [text-shadow:0_4px_28px_rgba(0,0,0,0.8)]"
+          className={`${isLeft ? 'max-w-2xl text-[clamp(3rem,6.4vw,6.2rem)]' : 'max-w-5xl text-[clamp(3.4rem,8.8vw,8.5rem)]'} whitespace-pre-line font-display leading-[.92] tracking-[-.045em] text-[#fbf5e9] [text-shadow:0_4px_28px_rgba(0,0,0,0.85)]`}
         >
           {title}
         </motion.h1>
@@ -99,7 +106,7 @@ function Hero({ config }) {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, delay: 0.26 }}
-          className="mt-8 max-w-xl text-sm leading-7 text-[#fbf5e9]/95 [text-shadow:0_2px_14px_rgba(0,0,0,0.85)] md:text-base"
+          className="mt-7 max-w-md text-sm leading-7 text-[#fbf5e9]/95 [text-shadow:0_2px_14px_rgba(0,0,0,0.85)] md:text-base"
         >
           {body}
         </motion.p>
