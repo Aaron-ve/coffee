@@ -122,7 +122,7 @@ function Hero({ config }) {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, delay: 0.26 }}
-          className={`mt-7 max-w-md ${getBodyClasses(config)} leading-7 text-[#fbf5e9]/95 [text-shadow:0_2px_14px_rgba(0,0,0,0.85)]`}
+          className={`mt-7 max-w-md ${getBodyClasses(config)} leading-7 [text-shadow:0_2px_14px_rgba(0,0,0,0.85)]`}
         >
           {body}
         </motion.p>
@@ -191,7 +191,7 @@ function FeaturedStrip({ config }) {
             <h2 className={`${getHeadingClasses(config, false)} leading-[.96] tracking-[-.04em] whitespace-pre-line`}>
               {config?.heading || 'Crafted for bold taste.'}
             </h2>
-            {config?.description && <p className={`mt-4 max-w-xl ${getBodyClasses(config)} leading-7 text-[#e9dfd2]/70`}>{config.description}</p>}
+            {config?.description && <p className={`mt-4 max-w-xl ${getBodyClasses(config)} leading-7`}>{config.description}</p>}
           </div>
           {config?.ctaLabel && (
             <Link
@@ -271,7 +271,7 @@ function OriginStory({ config }) {
               {config?.heading || 'A story that begins in the fire.'}
             </h2>
             {paragraphs.map((p, idx) => (
-              <p key={idx} className={`${idx === 0 ? 'mt-8 text-[#e9dfd2]/75' : 'mt-5 text-[#e9dfd2]/65'} max-w-lg ${getBodyClasses(config)} leading-8`}>
+              <p key={idx} className={`${idx === 0 ? 'mt-8' : 'mt-5'} max-w-lg ${getBodyClasses(config)} leading-8`}>
                 {p}
               </p>
             ))}
@@ -328,7 +328,7 @@ function CeremonyGrid({ config }) {
               {config?.heading || 'An ancient ceremony.\nModern precision.'}
             </h2>
             {config?.description && (
-              <p className={`mt-7 max-w-md ${getBodyClasses(config)} leading-8 text-[#e9dfd2]/70`}>{config.description}</p>
+              <p className={`mt-7 max-w-md ${getBodyClasses(config)} leading-8`}>{config.description}</p>
             )}
             {config?.ctaLabel && (
               <Link
@@ -373,7 +373,7 @@ function VisitCallout({ config }) {
             <h2 className={`mt-6 ${getHeadingClasses(config, false)} leading-[.98] tracking-[-.04em] whitespace-pre-line`}>
               {config?.heading || 'Come for the roast. Stay for the craft.'}
             </h2>
-            {config?.description && <p className={`mt-4 ${getBodyClasses(config)} leading-7 text-[#110c08]/80`}>{config.description}</p>}
+            {config?.description && <p className={`mt-4 ${getBodyClasses(config)} leading-7`}>{config.description}</p>}
           </div>
           <div className="mt-12 flex flex-wrap gap-3">
             {config?.ctaLabel && (

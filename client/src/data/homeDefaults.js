@@ -73,8 +73,23 @@ export function getBodyClasses(section) {
     sm: 'text-xs md:text-sm',
     md: 'text-sm md:text-base',
     lg: 'text-base md:text-lg',
+    xl: 'text-lg md:text-xl',
   };
-  return sizeMap[section?.bodySize] || sizeMap.md;
+  const fontMap = {
+    sans: 'font-sans',
+    serif: 'font-display',
+    italic: 'font-display italic',
+    'sans-bold': 'font-sans font-semibold',
+  };
+  const colorMap = {
+    cream: 'text-[#fbf5e9]/90',
+    white: 'text-white',
+    gold: 'text-[#e0bd88]',
+  };
+  const size = sizeMap[section?.bodySize] || sizeMap.md;
+  const font = fontMap[section?.bodyFontStyle] || fontMap.sans;
+  const color = section?.id === 'visit' ? 'text-[#110c08]/85' : (colorMap[section?.bodyColor] || colorMap.cream);
+  return `${font} ${size} ${color}`;
 }
 
 export const DEFAULT_HOME_SECTIONS = [

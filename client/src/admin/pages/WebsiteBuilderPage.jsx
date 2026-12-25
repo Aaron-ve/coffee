@@ -256,29 +256,52 @@ export default function WebsiteBuilderPage() {
               <Textarea id="wb-desc" rows={3} value={active.description ?? ''} onChange={(e) => updateSection(active.id, { description: e.target.value })} maxLength={2000} />
             </Field>
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 border-t border-cream pt-5">
-              <Field label="Heading size" htmlFor="wb-h-size">
-                <Select id="wb-h-size" value={active.headingSize || 'lg'} onChange={(e) => updateSection(active.id, { headingSize: e.target.value })}>
-                  {TEXT_SIZE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </Select>
-              </Field>
-              <Field label="Font style" htmlFor="wb-font">
-                <Select id="wb-font" value={active.fontStyle || 'serif'} onChange={(e) => updateSection(active.id, { fontStyle: e.target.value })}>
-                  {FONT_STYLE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </Select>
-              </Field>
-              <Field label="Text color" htmlFor="wb-color">
-                <Select id="wb-color" value={active.textColor || 'cream'} onChange={(e) => updateSection(active.id, { textColor: e.target.value })}>
-                  {TEXT_COLOR_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </Select>
-              </Field>
-              <Field label="Body text size" htmlFor="wb-b-size">
-                <Select id="wb-b-size" value={active.bodySize || 'md'} onChange={(e) => updateSection(active.id, { bodySize: e.target.value })}>
-                  <option value="sm">Small</option>
-                  <option value="md">Medium (Default)</option>
-                  <option value="lg">Large</option>
-                </Select>
-              </Field>
+            <div className="flex flex-col gap-4 border-t border-cream pt-5">
+              <p className="text-xs font-semibold uppercase tracking-eyebrow text-espresso">Heading typography</p>
+              <div className="grid gap-4 md:grid-cols-3">
+                <Field label="Heading size" htmlFor="wb-h-size">
+                  <Select id="wb-h-size" value={active.headingSize || 'lg'} onChange={(e) => updateSection(active.id, { headingSize: e.target.value })}>
+                    {TEXT_SIZE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  </Select>
+                </Field>
+                <Field label="Heading font style" htmlFor="wb-font">
+                  <Select id="wb-font" value={active.fontStyle || 'serif'} onChange={(e) => updateSection(active.id, { fontStyle: e.target.value })}>
+                    {FONT_STYLE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  </Select>
+                </Field>
+                <Field label="Heading color" htmlFor="wb-color">
+                  <Select id="wb-color" value={active.textColor || 'cream'} onChange={(e) => updateSection(active.id, { textColor: e.target.value })}>
+                    {TEXT_COLOR_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  </Select>
+                </Field>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-4 border-t border-cream pt-5">
+              <p className="text-xs font-semibold uppercase tracking-eyebrow text-espresso">Description typography</p>
+              <div className="grid gap-4 md:grid-cols-3">
+                <Field label="Description size" htmlFor="wb-b-size">
+                  <Select id="wb-b-size" value={active.bodySize || 'md'} onChange={(e) => updateSection(active.id, { bodySize: e.target.value })}>
+                    <option value="sm">Small</option>
+                    <option value="md">Medium (Default)</option>
+                    <option value="lg">Large</option>
+                    <option value="xl">Extra Large</option>
+                  </Select>
+                </Field>
+                <Field label="Description font style" htmlFor="wb-b-font">
+                  <Select id="wb-b-font" value={active.bodyFontStyle || 'sans'} onChange={(e) => updateSection(active.id, { bodyFontStyle: e.target.value })}>
+                    <option value="sans">Modern Clean Sans (Default)</option>
+                    <option value="sans-bold">Bold Sans</option>
+                    <option value="serif">Elegant Serif</option>
+                    <option value="italic">Editorial Italic Serif</option>
+                  </Select>
+                </Field>
+                <Field label="Description color" htmlFor="wb-b-color">
+                  <Select id="wb-b-color" value={active.bodyColor || 'cream'} onChange={(e) => updateSection(active.id, { bodyColor: e.target.value })}>
+                    {TEXT_COLOR_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  </Select>
+                </Field>
+              </div>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
