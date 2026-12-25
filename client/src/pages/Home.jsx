@@ -4,6 +4,7 @@ import { ArrowUpRight, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { heroCopy, experienceSteps } from '../data/siteContent.js';
 import { DEFAULT_HOME_PHOTOS as photos, mergeHomeSections } from '../data/homeDefaults.js';
+import { getYouTubeEmbedUrl } from '../lib/videoUrl.js';
 import { useSiteData } from '../context/SiteDataContext.jsx';
 import { fetchMenu } from '../services/menuService.js';
 import { sampleMenu } from '../data/sampleMenu.js';
@@ -34,13 +35,23 @@ function Hero({ config }) {
   const eyebrow = config?.eyebrow || heroCopy.eyebrow;
   const videoUrl = config?.videoUrl || legacyHero.videoUrl || '';
   const imageUrl = config?.imageUrl || legacyHero.imageUrl || photos.hero;
-  const activeVideo = videoUrl && !videoFailed ? videoUrl : null;
+  const ytEmbed = getYouTubeEmbedUrl(videoUrl);
+  const activeVideo = videoUrl && !ytEmbed && !videoFailed ? videoUrl : null;
   const overlayOpacity = Math.min(95, Math.max(20, Number(config?.overlayOpacity ?? 70))) / 100;
   const isLeft = config?.alignment === 'left';
 
   return (
     <section className="buna-hero relative min-h-[94svh] md:min-h-[100svh] overflow-hidden bg-[#0c0907] text-[#fbf5e9]">
-      {activeVideo ? (
+      {ytEmbed ? (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <iframe
+            src={ytEmbed}
+            title="Buna Coffee homepage background video"
+            className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0 brightness-[0.72] contrast-[1.08]"
+            allow="autoplay; encrypted-media; picture-in-picture"
+          />
+        </div>
+      ) : activeVideo ? (
         <video
           key={activeVideo}
           className="absolute inset-0 h-full w-full object-cover buna-hero-image brightness-[0.72] contrast-[1.08]"

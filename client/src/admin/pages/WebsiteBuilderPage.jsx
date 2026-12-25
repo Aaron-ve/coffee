@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowUp, ArrowDown, Eye, EyeOff, Monitor, Tablet, Smartphone, RotateCcw, Save, Rocket } from 'lucide-react';
 import { apiGet, apiPut } from '../../services/api.js';
 import { DEFAULT_HOME_PHOTOS, DEFAULT_HOME_SECTIONS, mergeHomeSections } from '../../data/homeDefaults.js';
+import { getYouTubeEmbedUrl } from '../../lib/videoUrl.js';
 import ImageField from '../components/ImageField.jsx';
 import VideoField from '../components/VideoField.jsx';
 import { PageHeader, Card, Button, Field, Input, Textarea, Select, Alert, Spinner } from '../components/ui.jsx';
@@ -22,11 +23,23 @@ function BuilderPreview({ sections, viewport }) {
           const alignClass = s.alignment === 'left' ? 'items-start text-left' : 'items-center text-center';
           return (
             <div key={s.id} className="relative min-h-[300px] overflow-hidden px-6 py-16 flex flex-col justify-center">
-              {s.videoUrl ? (
-                <video src={s.videoUrl} poster={s.imageUrl || DEFAULT_HOME_PHOTOS.hero} muted loop playsInline autoPlay className="absolute inset-0 h-full w-full object-cover" />
-              ) : (
-                <img src={s.imageUrl || DEFAULT_HOME_PHOTOS.hero} alt="" className="absolute inset-0 h-full w-full object-cover" />
-              )}
+              {(() => {
+                const ytEmbed = getYouTubeEmbedUrl(s.videoUrl);
+                if (ytEmbed) {
+                  return (
+                    <iframe
+                      src={ytEmbed}
+                      title="Hero video preview"
+                      className="pointer-events-none absolute inset-0 h-full w-full scale-[1.25] border-0"
+                      allow="autoplay; encrypted-media"
+                    />
+                  );
+                }
+                if (s.videoUrl) {
+                  return <video src={s.videoUrl} poster={s.imageUrl || DEFAULT_HOME_PHOTOS.hero} muted loop playsInline autoPlay className="absolute inset-0 h-full w-full object-cover" />;
+                }
+                return <img src={s.imageUrl || DEFAULT_HOME_PHOTOS.hero} alt="" className="absolute inset-0 h-full w-full object-cover" />;
+              })()}
               <div className="absolute inset-0 bg-[#0c0907]" style={{ opacity }} />
               <div className={`relative z-10 flex flex-col ${alignClass} max-w-2xl ${s.alignment === 'left' ? '' : 'mx-auto'}`}>
                 {s.eyebrow && <p className="text-[9px] uppercase tracking-[0.32em] text-[#e0bd88] mb-3">{s.eyebrow}</p>}
@@ -296,8 +309,8 @@ export default function WebsiteBuilderPage() {
                   poster={active.imageUrl || undefined}
                   onChange={({ videoUrl }) => updateSection(active.id, { videoUrl: videoUrl ?? '' })}
                 />
-                <Field label="Or paste direct MP4/WebM video URL" htmlFor="wb-vid-url">
-                  <Input id="wb-vid-url" type="url" placeholder="https://…/video.mp4" value={active.videoUrl ?? ''} onChange={(e) => updateSection(active.id, { videoUrl: e.target.value })} />
+                <Field label="Or paste MP4/WebM or YouTube video URL" htmlFor="wb-vid-url">
+                  <Input id="wb-vid-url" type="url" placeholder="https://www.youtube.com/watch?v=… or https://…/video.mp4" value={active.videoUrl ?? ''} onChange={(e) => updateSection(active.id, { videoUrl: e.target.value })} />
                 </Field>
               </div>
             )}

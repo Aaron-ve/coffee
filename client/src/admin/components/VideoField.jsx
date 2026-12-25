@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { apiPost } from '../../services/api.js';
+import { getYouTubeEmbedUrl } from '../../lib/videoUrl.js';
 import { Button, Alert } from './ui.jsx';
 
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -54,17 +55,31 @@ export default function VideoField({ value, poster, onChange, folder = 'content'
             </Button>
           )}
         </div>
-        <p className="text-xs text-charcoal/50">MP4, WebM or MOV. Up to 20 MB (requires Cloudinary on the server), or paste a direct video link below.</p>
-        {value && (
-          <video
-            src={value}
-            poster={poster || undefined}
-            controls
-            muted
-            playsInline
-            className="w-full max-h-64 bg-black object-contain border border-charcoal/10"
-          />
-        )}
+        <p className="text-xs text-charcoal/50">MP4, WebM or MOV up to 20 MB (requires Cloudinary), or paste a direct MP4/WebM or YouTube link below.</p>
+        {value && (() => {
+          const ytEmbed = getYouTubeEmbedUrl(value, { controls: true });
+          if (ytEmbed) {
+            return (
+              <iframe
+                src={ytEmbed}
+                title="YouTube video preview"
+                className="w-full aspect-video max-h-64 bg-black border border-charcoal/10"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+              />
+            );
+          }
+          return (
+            <video
+              src={value}
+              poster={poster || undefined}
+              controls
+              muted
+              playsInline
+              className="w-full max-h-64 bg-black object-contain border border-charcoal/10"
+            />
+          );
+        })()}
       </div>
       {error && <Alert>{error}</Alert>}
     </div>
