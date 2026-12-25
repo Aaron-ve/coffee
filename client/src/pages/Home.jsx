@@ -4,7 +4,7 @@ import { ArrowUpRight, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { heroCopy, experienceSteps } from '../data/siteContent.js';
 import {
-  DEFAULT_HOME_PHOTOS as photos, mergeHomeSections, getHeadingClasses, getBodyClasses,
+  DEFAULT_HOME_PHOTOS as photos, mergeHomeSections, getHeadingStyle, getBodyStyle,
 } from '../data/homeDefaults.js';
 import { getYouTubeEmbedUrl } from '../lib/videoUrl.js';
 import { useSiteData } from '../context/SiteDataContext.jsx';
@@ -113,7 +113,8 @@ function Hero({ config }) {
           initial={{ opacity: 0, y: 26 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.95, delay: 0.1, ease: [0.2, 0.8, 0.2, 1] }}
-          className={`${isLeft ? 'max-w-2xl' : 'max-w-5xl'} ${getHeadingClasses(config, true)} whitespace-pre-line leading-[.92] tracking-[-.04em] [text-shadow:0_4px_28px_rgba(0,0,0,0.85)]`}
+          style={getHeadingStyle(config, true)}
+          className={`${isLeft ? 'max-w-3xl' : 'max-w-5xl'} whitespace-pre-line leading-[.94] [text-shadow:0_4px_28px_rgba(0,0,0,0.85)]`}
         >
           {title}
         </motion.h1>
@@ -122,7 +123,8 @@ function Hero({ config }) {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, delay: 0.26 }}
-          className={`mt-7 max-w-md ${getBodyClasses(config)} leading-7 [text-shadow:0_2px_14px_rgba(0,0,0,0.85)]`}
+          style={getBodyStyle(config)}
+          className="mt-7 max-w-xl leading-7 [text-shadow:0_2px_14px_rgba(0,0,0,0.85)]"
         >
           {body}
         </motion.p>
@@ -188,10 +190,10 @@ function FeaturedStrip({ config }) {
         <div className="mb-14 flex flex-col gap-6 border-b border-white/10 pb-10 md:mb-16 md:flex-row md:items-end md:justify-between">
           <div>
             {config?.eyebrow && <p className="mb-4 text-[10px] font-medium uppercase tracking-[.35em] text-[#c49a5a]">{config.eyebrow}</p>}
-            <h2 className={`${getHeadingClasses(config, false)} leading-[.96] tracking-[-.04em] whitespace-pre-line`}>
+            <h2 style={getHeadingStyle(config, false)} className="leading-[.96] whitespace-pre-line">
               {config?.heading || 'Crafted for bold taste.'}
             </h2>
-            {config?.description && <p className={`mt-4 max-w-xl ${getBodyClasses(config)} leading-7`}>{config.description}</p>}
+            {config?.description && <p style={getBodyStyle(config)} className="mt-4 max-w-xl leading-7">{config.description}</p>}
           </div>
           {config?.ctaLabel && (
             <Link
@@ -267,11 +269,11 @@ function OriginStory({ config }) {
         <div className="flex flex-col justify-between bg-[#14100c] px-6 py-20 md:px-14 lg:px-20 lg:py-24">
           <Reveal>
             {config?.eyebrow && <p className="mb-6 text-[10px] font-medium uppercase tracking-[.35em] text-[#c49a5a]">{config.eyebrow}</p>}
-            <h2 className={`${getHeadingClasses(config, false)} leading-[.98] tracking-[-.04em] whitespace-pre-line`}>
+            <h2 style={getHeadingStyle(config, false)} className="leading-[.98] whitespace-pre-line">
               {config?.heading || 'A story that begins in the fire.'}
             </h2>
             {paragraphs.map((p, idx) => (
-              <p key={idx} className={`${idx === 0 ? 'mt-8' : 'mt-5'} max-w-lg ${getBodyClasses(config)} leading-8`}>
+              <p key={idx} style={getBodyStyle(config)} className={`${idx === 0 ? 'mt-8' : 'mt-5'} max-w-lg leading-8`}>
                 {p}
               </p>
             ))}
@@ -324,11 +326,11 @@ function CeremonyGrid({ config }) {
         <div className="grid gap-14 lg:grid-cols-12 lg:items-end">
           <Reveal className="lg:col-span-5">
             {config?.eyebrow && <p className="mb-6 text-[10px] font-medium uppercase tracking-[.35em] text-[#c49a5a]">{config.eyebrow}</p>}
-            <h2 className={`${getHeadingClasses(config, false)} leading-[.96] tracking-[-.04em] whitespace-pre-line`}>
+            <h2 style={getHeadingStyle(config, false)} className="leading-[.96] whitespace-pre-line">
               {config?.heading || 'An ancient ceremony.\nModern precision.'}
             </h2>
             {config?.description && (
-              <p className={`mt-7 max-w-md ${getBodyClasses(config)} leading-8`}>{config.description}</p>
+              <p style={getBodyStyle(config)} className="mt-7 max-w-md leading-8">{config.description}</p>
             )}
             {config?.ctaLabel && (
               <Link
@@ -370,10 +372,10 @@ function VisitCallout({ config }) {
         <div className="flex flex-col justify-between bg-[#c49a5a] p-10 text-[#110c08] lg:col-span-5 lg:p-14">
           <div>
             {config?.eyebrow && <p className="text-[10px] font-semibold uppercase tracking-[.34em] text-[#110c08]/75">{config.eyebrow}</p>}
-            <h2 className={`mt-6 ${getHeadingClasses(config, false)} leading-[.98] tracking-[-.04em] whitespace-pre-line`}>
+            <h2 style={getHeadingStyle(config, false)} className="mt-6 leading-[.98] whitespace-pre-line">
               {config?.heading || 'Come for the roast. Stay for the craft.'}
             </h2>
-            {config?.description && <p className={`mt-4 ${getBodyClasses(config)} leading-7`}>{config.description}</p>}
+            {config?.description && <p style={getBodyStyle(config)} className="mt-4 leading-7">{config.description}</p>}
           </div>
           <div className="mt-12 flex flex-wrap gap-3">
             {config?.ctaLabel && (

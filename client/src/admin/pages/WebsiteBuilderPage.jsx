@@ -3,7 +3,7 @@ import { ArrowUp, ArrowDown, Eye, EyeOff, Monitor, Tablet, Smartphone, RotateCcw
 import { apiGet, apiPut } from '../../services/api.js';
 import {
   DEFAULT_HOME_PHOTOS, DEFAULT_HOME_SECTIONS, mergeHomeSections,
-  TEXT_SIZE_OPTIONS, FONT_STYLE_OPTIONS, TEXT_COLOR_OPTIONS, getHeadingClasses,
+  TEXT_SIZE_OPTIONS, FONT_STYLE_OPTIONS, TEXT_COLOR_OPTIONS, getHeadingStyle, getBodyStyle,
 } from '../../data/homeDefaults.js';
 import { getYouTubeEmbedUrl } from '../../lib/videoUrl.js';
 import ImageField from '../components/ImageField.jsx';
@@ -46,8 +46,17 @@ function BuilderPreview({ sections, viewport }) {
               <div className="absolute inset-0 bg-[#0c0907]" style={{ opacity }} />
               <div className={`relative z-10 flex flex-col ${alignClass} max-w-md`}>
                 {s.eyebrow && <p className="text-[9px] uppercase tracking-[0.32em] text-[#e0bd88] mb-3">{s.eyebrow}</p>}
-                <h3 className={`${getHeadingClasses(s, true)} !text-2xl md:!text-3xl leading-tight whitespace-pre-line`}>{s.heading}</h3>
-                {s.description && <p className="mt-3 text-xs text-[#f4eadd]/80 leading-relaxed">{s.description}</p>}
+                <h3
+                  style={getHeadingStyle(s, true)}
+                  className="leading-[0.95] whitespace-pre-line [text-shadow:0_3px_18px_rgba(0,0,0,0.8)]"
+                >
+                  {s.heading}
+                </h3>
+                {s.description && (
+                  <p style={getBodyStyle(s)} className="mt-3 leading-relaxed [text-shadow:0_2px_10px_rgba(0,0,0,0.85)]">
+                    {s.description}
+                  </p>
+                )}
                 <div className="mt-5 flex flex-wrap gap-2">
                   {s.ctaLabel && <span className="bg-[#c49a5a] px-4 py-2 text-[9px] font-semibold uppercase tracking-widest text-[#110c08]">{s.ctaLabel}</span>}
                   {s.secondaryCtaLabel && <span className="border border-white/40 px-4 py-2 text-[9px] uppercase tracking-widest text-white">{s.secondaryCtaLabel}</span>}
@@ -60,8 +69,8 @@ function BuilderPreview({ sections, viewport }) {
         return (
           <div key={s.id} className="border-t border-white/10 px-6 py-10 bg-[#120e0b]">
             {s.eyebrow && <p className="text-[9px] uppercase tracking-[0.3em] text-[#c49a5a] mb-2">{s.eyebrow}</p>}
-            <h4 className={`${getHeadingClasses(s, false)} !text-xl leading-tight whitespace-pre-line`}>{s.heading}</h4>
-            {s.description && <p className="mt-2 text-xs text-[#e9dfd2]/70 line-clamp-3 whitespace-pre-line">{s.description}</p>}
+            <h4 style={getHeadingStyle(s, false)} className="leading-tight whitespace-pre-line">{s.heading}</h4>
+            {s.description && <p style={getBodyStyle(s)} className="mt-2 line-clamp-3 whitespace-pre-line">{s.description}</p>}
             {s.ctaLabel && (
               <span className="mt-4 inline-block border-b border-[#c49a5a] pb-1 text-[9px] uppercase tracking-widest text-[#e0bd88]">
                 {s.ctaLabel} → {s.ctaHref}

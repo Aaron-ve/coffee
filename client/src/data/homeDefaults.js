@@ -92,6 +92,73 @@ export function getBodyClasses(section) {
   return `${font} ${size} ${color}`;
 }
 
+export function getHeadingStyle(section, isHero = false) {
+  const sizeMap = isHero
+    ? {
+        sm: 'clamp(1.85rem, 3.6vw, 3rem)',
+        md: 'clamp(2.4rem, 4.8vw, 4.2rem)',
+        lg: 'clamp(3rem, 6.2vw, 5.8rem)',
+        xl: 'clamp(3.6rem, 7.6vw, 7.2rem)',
+        display: 'clamp(4rem, 9vw, 8.6rem)',
+      }
+    : {
+        sm: 'clamp(1.6rem, 2.6vw, 2.2rem)',
+        md: 'clamp(2.1rem, 3.6vw, 3.1rem)',
+        lg: 'clamp(2.6rem, 4.6vw, 4.4rem)',
+        xl: 'clamp(3.1rem, 5.5vw, 5.2rem)',
+        display: 'clamp(3.5rem, 6.4vw, 6.2rem)',
+      };
+
+  const colorMap = {
+    cream: '#fbf5e9',
+    white: '#ffffff',
+    gold: '#e0bd88',
+  };
+
+  const fontStyleKey = section?.fontStyle || 'serif';
+  const isSans = fontStyleKey === 'sans' || fontStyleKey === 'sans-bold';
+  const isBoldUpper = fontStyleKey === 'sans-bold';
+  const isItalic = fontStyleKey === 'serif-italic';
+
+  return {
+    fontSize: sizeMap[section?.headingSize] || sizeMap.lg,
+    fontFamily: isSans
+      ? "'Inter', system-ui, -apple-system, sans-serif"
+      : "'Cormorant Garamond', 'Playfair Display', Georgia, serif",
+    fontStyle: isItalic ? 'italic' : 'normal',
+    fontWeight: isBoldUpper ? 800 : isSans ? 600 : 400,
+    textTransform: isBoldUpper ? 'uppercase' : 'none',
+    letterSpacing: isBoldUpper ? '0.06em' : isSans ? '-0.02em' : '-0.03em',
+    color: section?.id === 'visit' ? '#110c08' : (colorMap[section?.textColor] || colorMap.cream),
+  };
+}
+
+export function getBodyStyle(section) {
+  const sizeMap = {
+    sm: '0.8rem',
+    md: '1rem',
+    lg: '1.18rem',
+    xl: '1.38rem',
+  };
+  const colorMap = {
+    cream: 'rgba(251, 245, 233, 0.9)',
+    white: '#ffffff',
+    gold: '#e0bd88',
+  };
+  const fontKey = section?.bodyFontStyle || 'sans';
+  const isSerif = fontKey === 'serif' || fontKey === 'italic';
+
+  return {
+    fontSize: sizeMap[section?.bodySize] || sizeMap.md,
+    fontFamily: isSerif
+      ? "'Cormorant Garamond', 'Playfair Display', Georgia, serif"
+      : "'Inter', system-ui, -apple-system, sans-serif",
+    fontStyle: fontKey === 'italic' ? 'italic' : 'normal',
+    fontWeight: fontKey === 'sans-bold' ? 700 : 400,
+    color: section?.id === 'visit' ? 'rgba(17, 12, 8, 0.85)' : (colorMap[section?.bodyColor] || colorMap.cream),
+  };
+}
+
 export const DEFAULT_HOME_SECTIONS = [
   {
     id: 'hero',
