@@ -8,6 +8,8 @@ import CategoriesPage from './pages/CategoriesPage.jsx';
 import GalleryPage from './pages/GalleryPage.jsx';
 import ContentPage from './pages/ContentPage.jsx';
 import MessagesPage from './pages/MessagesPage.jsx';
+import ActivityLogsPage from './pages/ActivityLogsPage.jsx';
+import QrMenuPage from './pages/QrMenuPage.jsx';
 import UsersPage from './pages/UsersPage.jsx';
 import AccountPage from './pages/AccountPage.jsx';
 import { Spinner } from './components/ui.jsx';
@@ -34,10 +36,12 @@ function AdminRoutes() {
         <Route index element={<DashboardPage />} />
         <Route path="menu" element={<ProductsPage />} />
         <Route path="products" element={<ProductsPage />} />
+        <Route path="qr" element={<QrMenuPage />} />
         <Route path="categories" element={<CategoriesPage />} />
         <Route path="gallery" element={<GalleryPage />} />
         <Route path="content" element={<ContentPage />} />
         <Route path="messages" element={<MessagesPage />} />
+        <Route path="activity" element={<ActivityLogsPage />} />
         <Route path="users" element={<RequireRole role="SUPER_ADMIN"><UsersPage /></RequireRole>} />
         <Route path="account" element={<AccountPage />} />
       </Route>

@@ -76,11 +76,23 @@ export async function createContactMessage(req, res) {
 export async function listContactMessages(req, res) {
   const page = Math.max(1, parseInt(req.query.page, 10) || 1);
   const pageSize = 20;
-  const [items, total] = await Promise.all([
-    db.contactMessage.findMany({ orderBy: { createdAt: 'desc' }, skip: (page - 1) * pageSize, take: pageSize }),
-    db.contactMessage.count(),
+  const q = (req.query.q || '').toString().trim();
+  const filter = (req.query.filter || 'all').toString().trim();
+  const where = {
+    ...(filter === 'unread' ? { isRead: false } : filter === 'read' ? { isRead: true } : {}),
+    ...(q ? {
+      OR: [
+        { name: { contains: q, mode: 'insensitive' } },
+        { email: { contains: q, mode: 'insensitive' } },
+        { message: { contains: q, mode: 'insensitive' } },
+      ],
+    } : {}),
+  };
+  const [items, total, unread] = await Promise.all([
+    db.contactMessage.findMany({ where, orderBy: { createdAt: 'desc' }, skip: (page - 1) * pageSize, take: pageSize }),
+    db.contactMessage.count({ where }),
+    db.contactMessage.count({ where: { isRead: false } }),
   ]);
-  const unread = await db.contactMessage.count({ where: { isRead: false } });
   res.json({ items, unread, pagination: { page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)) } });
 }
 

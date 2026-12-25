@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { validate } from '../middleware/validate.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
-import { messageUpdateSchema, uploadSchema, userCreateSchema, userUpdateSchema } from '../validators/schemas.js';
+import { bulkAvailabilitySchema, messageUpdateSchema, uploadSchema, userCreateSchema, userUpdateSchema } from '../validators/schemas.js';
 import * as admin from '../controllers/admin.controller.js';
 import * as c from '../controllers/catalog.controller.js';
 import * as s from '../controllers/site.controller.js';
@@ -11,9 +11,11 @@ const r = Router();
 r.use(requireAuth);
 
 r.get('/dashboard', admin.dashboard);
+r.get('/activity', admin.listActivityLogs);
 
 r.get('/categories', c.listAdminCategories);
 r.get('/products', c.listAdminProducts);
+r.post('/products/bulk-availability', validate(bulkAvailabilitySchema), admin.bulkProductAvailability);
 r.get('/gallery', c.listAdminGallery);
 
 r.get('/messages', s.listContactMessages);

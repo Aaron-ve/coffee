@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Star, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Star, Pencil, Trash2, Copy } from 'lucide-react';
 import { apiGet, apiPost, apiPut, apiDelete } from '../../services/api.js';
 import { PageHeader, Card, Button, Field, Input, Textarea, Select, Toggle, Modal, Alert, Pagination, EmptyState, fieldError } from '../components/ui.jsx';
 import ImageField from '../components/ImageField.jsx';
@@ -101,6 +101,7 @@ export default function ProductsPage() {
   const [q, setQ] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [editing, setEditing] = useState(null); // null | 'new' | product
+  const [selected, setSelected] = useState([]);
   const [banner, setBanner] = useState('');
   const [error, setError] = useState('');
 
@@ -110,7 +111,7 @@ export default function ProductsPage() {
     if (categoryId) params.set('categoryId', categoryId);
     setState((s) => ({ ...s, status: 'loading' }));
     apiGet(`/admin/products?${params}`)
-      .then((d) => setState({ status: 'ready', items: d.items, pagination: d.pagination }))
+      .then((d) => { setState({ status: 'ready', items: d.items, pagination: d.pagination }); setSelected([]); })
       .catch((e) => { setError(e.message); setState((s) => ({ ...s, status: 'error' })); });
   }, [page, q, categoryId]);
 
@@ -139,8 +140,45 @@ export default function ProductsPage() {
     }
   };
 
+  const duplicate = (item) => {
+    setEditing({
+      name: `${item.name} (Copy)`,
+      slug: '',
+      description: item.description ?? '',
+      priceEtb: item.priceEtb ?? '',
+      dietaryInfo: item.dietaryInfo ?? '',
+      categoryId: item.categoryId,
+      displayOrder: item.displayOrder + 1,
+      isAvailable: item.isAvailable,
+      isFeatured: false,
+      imageUrl: item.imageUrl,
+      imagePublicId: null,
+    });
+  };
+
+  const bulkAvailability = async (isAvailable) => {
+    if (selected.length === 0) return;
+    try {
+      const res = await apiPost('/admin/products/bulk-availability', { ids: selected, isAvailable });
+      setBanner(`Marked ${res.updated} item(s) as ${isAvailable ? 'available' : 'unavailable'}.`);
+      load();
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  const toggleSelect = (id) => {
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const allSelected = state.items.length > 0 && selected.length === state.items.length;
+
+  const toggleSelectAll = () => {
+    setSelected(allSelected ? [] : state.items.map((i) => i.id));
+  };
+
   const toFormState = (item) => (item === 'new' ? { ...EMPTY } : {
-    id: item.id, name: item.name, slug: item.slug, description: item.description ?? '',
+    id: item.id, name: item.name, slug: item.slug ?? '', description: item.description ?? '',
     priceEtb: item.priceEtb ?? '', dietaryInfo: item.dietaryInfo ?? '', categoryId: item.categoryId,
     displayOrder: item.displayOrder, isAvailable: item.isAvailable, isFeatured: item.isFeatured,
     imageUrl: item.imageUrl, imagePublicId: item.imagePublicId,
@@ -177,11 +215,23 @@ export default function ProductsPage() {
         <EmptyState title="No menu items found" body="Try another search or add a new food or drink item." />
       )}
 
+      {selected.length > 0 && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-gold/40 bg-cream/50 px-4 py-3 text-sm">
+          <span><strong>{selected.length}</strong> selected</span>
+          <div className="flex gap-2">
+            <Button variant="ghost" size="sm" onClick={() => bulkAvailability(true)}>Mark available</Button>
+            <Button variant="ghost" size="sm" onClick={() => bulkAvailability(false)}>Mark unavailable</Button>
+            <Button variant="text" size="sm" onClick={() => setSelected([])}>Clear</Button>
+          </div>
+        </div>
+      )}
+
       {state.items.length > 0 && (
         <Card className="overflow-x-auto">
           <table className="w-full text-sm min-w-[760px]">
             <thead className="text-left text-xs uppercase tracking-eyebrow text-charcoal/60 bg-cream/40">
               <tr>
+                <th className="w-10 px-4 py-3"><input type="checkbox" checked={allSelected} onChange={toggleSelectAll} aria-label="Select all items on page" /></th>
                 <th className="px-4 py-3 font-medium">Product</th>
                 <th className="px-4 py-3 font-medium">Category</th>
                 <th className="px-4 py-3 font-medium">Price</th>
@@ -193,6 +243,7 @@ export default function ProductsPage() {
             <tbody className="divide-y divide-cream">
               {state.items.map((item) => (
                 <tr key={item.id} className="align-middle">
+                  <td className="px-4 py-3"><input type="checkbox" checked={selected.includes(item.id)} onChange={() => toggleSelect(item.id)} aria-label={`Select ${item.name}`} /></td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       <div className="h-12 w-12 bg-cream/60 shrink-0 overflow-hidden">
@@ -218,6 +269,7 @@ export default function ProductsPage() {
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-2">
                       <Button variant="ghost" size="sm" onClick={() => setEditing(item)} aria-label={`Edit ${item.name}`}><Pencil size={14} /> Edit</Button>
+                      <Button variant="ghost" size="sm" onClick={() => duplicate(item)} aria-label={`Duplicate ${item.name}`} title="Duplicate"><Copy size={14} /></Button>
                       <Button variant="danger" size="sm" onClick={() => remove(item)} aria-label={`Delete ${item.name}`}><Trash2 size={14} /></Button>
                     </div>
                   </td>
@@ -231,7 +283,7 @@ export default function ProductsPage() {
       {state.pagination && <Pagination page={state.pagination.page} totalPages={state.pagination.totalPages} onChange={setPage} />}
 
       {editing && (
-        <Modal title={editing === 'new' ? 'Add menu item' : `Edit: ${editing.name}`} onClose={() => setEditing(null)}>
+        <Modal title={editing === 'new' || !editing.id ? 'Add menu item' : `Edit: ${editing.name}`} onClose={() => setEditing(null)}>
           <ProductForm
             initial={toFormState(editing)}
             categories={categories}

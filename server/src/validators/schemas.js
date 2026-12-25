@@ -111,3 +111,8 @@ export const userUpdateSchema = z.object({
 });
 
 export const messageUpdateSchema = z.object({ isRead: z.boolean() });
+
+export const bulkAvailabilitySchema = z.object({
+  ids: z.array(z.string().min(1)).min(1).max(100),
+  isAvailable: z.boolean(),
+});

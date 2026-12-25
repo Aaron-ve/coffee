@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiGet, apiPatch } from '../../services/api.js';
-import { PageHeader, Card, Button, Alert, EmptyState, Pagination } from '../components/ui.jsx';
+import { PageHeader, Card, Button, Input, Select, Alert, EmptyState, Pagination } from '../components/ui.jsx';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta.js';
 
 export default function MessagesPage() {
   useDocumentMeta('Messages', null);
   const [data, setData] = useState(null);
   const [page, setPage] = useState(1);
+  const [q, setQ] = useState('');
+  const [filter, setFilter] = useState('all');
   const [error, setError] = useState('');
 
   const load = useCallback(() => {
-    apiGet(`/admin/messages?page=${page}`).then(setData).catch((e) => setError(e.message));
-  }, [page]);
+    const params = new URLSearchParams({ page: String(page), filter });
+    if (q.trim()) params.set('q', q.trim());
+    apiGet(`/admin/messages?${params}`).then(setData).catch((e) => setError(e.message));
+  }, [page, q, filter]);
   useEffect(() => { load(); }, [load]);
 
   const setRead = async (m, isRead) => {
@@ -24,6 +28,26 @@ export default function MessagesPage() {
   return (
     <>
       <PageHeader title="Messages" description={data ? `${data.unread} unread` : 'Messages from the contact form.'} />
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <Input
+          type="search"
+          placeholder="Search name, email, or message…"
+          value={q}
+          onChange={(e) => { setQ(e.target.value); setPage(1); }}
+          className="sm:max-w-xs"
+          aria-label="Search customer messages"
+        />
+        <Select
+          value={filter}
+          onChange={(e) => { setFilter(e.target.value); setPage(1); }}
+          className="sm:max-w-[180px]"
+          aria-label="Filter messages"
+        >
+          <option value="all">All messages</option>
+          <option value="unread">Unread only</option>
+          <option value="read">Read only</option>
+        </Select>
+      </div>
       {error && <div className="mb-4"><Alert>{error}</Alert></div>}
       {!data && !error && <p className="text-sm text-charcoal/60" role="status">Loading messages…</p>}
       {data?.items.length === 0 && <EmptyState title="No messages yet" body="Messages sent through the contact form will appear here." />}

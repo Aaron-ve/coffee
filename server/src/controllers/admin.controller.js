@@ -1,16 +1,27 @@
 import bcrypt from 'bcryptjs';
 import { db } from '../lib/prisma.js';
+import { env, cloudinaryConfigured } from '../config/env.js';
 import { HttpError } from '../lib/HttpError.js';
 import { uploadMedia as uploadToCloudinary } from '../lib/cloudinary.js';
 import { logActivity } from '../services/activity.js';
 
 export async function dashboard(_req, res) {
-  const [products, available, featured, categories, gallery, unreadMessages, recent] = await Promise.all([
+  const dbStart = Date.now();
+  await db.$queryRaw`SELECT 1`;
+  const dbLatencyMs = Date.now() - dbStart;
+
+  const [
+    products, available, featured, categories, activeCategories,
+    gallery, publishedSections, totalMessages, unreadMessages, recent,
+  ] = await Promise.all([
     db.product.count(),
     db.product.count({ where: { isAvailable: true } }),
     db.product.count({ where: { isFeatured: true } }),
+    db.category.count(),
     db.category.count({ where: { isActive: true } }),
     db.galleryImage.count(),
+    db.websiteContent.count(),
+    db.contactMessage.count(),
     db.contactMessage.count({ where: { isRead: false } }),
     db.activityLog.findMany({ take: 10, orderBy: { createdAt: 'desc' }, include: { admin: { select: { name: true } } } }),
   ]);
@@ -20,14 +31,79 @@ export async function dashboard(_req, res) {
       availableProducts: available,
       unavailableProducts: products - available,
       featuredProducts: featured,
-      activeCategories: categories,
+      totalCategories: categories,
+      activeCategories,
       galleryImages: gallery,
+      publishedSections,
+      totalMessages,
       unreadMessages,
+    },
+    health: {
+      database: 'connected',
+      dbLatencyMs,
+      mediaStorage: cloudinaryConfigured ? 'configured' : 'missing_keys',
+      environment: env.nodeEnv,
+      uptimeSeconds: Math.round(process.uptime()),
     },
     recentActivity: recent.map((a) => ({
       id: a.id, action: a.action, entityType: a.entityType, summary: a.summary, createdAt: a.createdAt, by: a.admin?.name ?? 'System',
     })),
   });
+}
+
+export async function listActivityLogs(req, res) {
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const pageSize = Math.min(50, Math.max(5, parseInt(req.query.pageSize, 10) || 25));
+  const action = (req.query.action || '').toString().trim();
+  const q = (req.query.q || '').toString().trim();
+  const where = {
+    ...(action ? { action: { startsWith: action } } : {}),
+    ...(q ? {
+      OR: [
+        { summary: { contains: q, mode: 'insensitive' } },
+        { entityType: { contains: q, mode: 'insensitive' } },
+        { action: { contains: q, mode: 'insensitive' } },
+      ],
+    } : {}),
+  };
+  const [rows, total] = await Promise.all([
+    db.activityLog.findMany({
+      where,
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      orderBy: { createdAt: 'desc' },
+      include: { admin: { select: { id: true, name: true, email: true } } },
+    }),
+    db.activityLog.count({ where }),
+  ]);
+  res.json({
+    items: rows.map((a) => ({
+      id: a.id,
+      action: a.action,
+      entityType: a.entityType,
+      entityId: a.entityId,
+      summary: a.summary,
+      createdAt: a.createdAt,
+      by: a.admin?.name ?? 'System',
+      byEmail: a.admin?.email ?? null,
+    })),
+    pagination: { page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)) },
+  });
+}
+
+export async function bulkProductAvailability(req, res) {
+  const { ids, isAvailable } = req.body;
+  const result = await db.product.updateMany({
+    where: { id: { in: ids } },
+    data: { isAvailable },
+  });
+  await logActivity({
+    adminId: req.admin.id,
+    action: 'product.bulk_update',
+    entityType: 'Product',
+    summary: `${result.count} item(s) marked ${isAvailable ? 'available' : 'unavailable'}`,
+  });
+  res.json({ updated: result.count, isAvailable });
 }
 
 export async function uploadMedia(req, res) {
